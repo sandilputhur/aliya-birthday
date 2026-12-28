@@ -56,6 +56,7 @@ h2{top:98px;font-size:52px;color:#fff3d6}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 #ctl{width:min(640px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .arrow{width:64px;height:64px;flex:none;border-radius:50%;background:#fff;color:var(--berry);display:grid;place-items:center;box-shadow:0 4px 0 #8c123640;touch-action:none}
+[hidden]{display:none!important}
 .arrow:active,#act:active{transform:translateY(3px);box-shadow:none}
 .arrow svg{width:28px;height:28px}
 #act{flex:0 1 auto;min-height:58px;padding:12px 26px 8px;border-radius:30px;background:var(--red);color:#fff;font-weight:700;font-size:19px;line-height:1.15;box-shadow:0 4px 0 #7d0d2a;touch-action:none;background-image:linear-gradient(var(--gold),var(--gold));background-size:var(--p,0%) 100%;background-repeat:no-repeat}
@@ -80,6 +81,25 @@ h2{top:98px;font-size:52px;color:#fff3d6}
 #cat{position:absolute;left:-55px;top:-88px;width:110px;height:92px;z-index:2}#cat svg{overflow:visible;display:block;pointer-events:none}
 .drop{position:absolute;left:-34px;top:-34px;width:68px;height:68px;overflow:visible;pointer-events:none}
 
+/* Dubai and the plane */
+#dubai{left:0;top:0}#dubai>*{position:absolute}
+.toy svg{pointer-events:none}.toy{transform-origin:50% 100%}.toy.shake{animation:shake .4s}#bell{transform-origin:50% 0}#bell.shake{animation:ring .9s}
+@keyframes ring{20%{transform:rotate(24deg)}45%{transform:rotate(-19deg)}70%{transform:rotate(11deg)}88%{transform:rotate(-5deg)}}
+.steam{animation:steam 2.400s ease-in-out infinite}@keyframes steam{0%{transform:translateY(8px);opacity:0}50%{opacity:.9}to{transform:translateY(-10px);opacity:0}}
+#plane,#planeBack{pointer-events:none}#plane svg,#planeBack svg{position:absolute;left:-270px;top:-350px;overflow:visible;display:block;transform-origin:270px 350px}
+.wave{animation:wave 1.200s ease-in-out infinite alternate}@keyframes wave{from{opacity:.25}to{opacity:1}}
+#knock{position:absolute;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;font-size:19px;line-height:1;padding:11px 18px 7px;border-radius:20px;white-space:nowrap;animation:bob 1.300s ease-in-out infinite alternate}#knock:after{content:"";position:absolute;left:50%;top:97%;border:9px solid transparent;border-top-color:var(--red);margin-left:-9px}@keyframes bob{to{transform:translate(-50%,8px)}}
+#cafeTable .dish{position:absolute;width:116px;height:90px;transform-origin:50% 90%;animation:serve .5s cubic-bezier(.2,1.4,.5,1)}#cafeTable .dish svg,.fly-food svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}#cafeTable .dish.gone{transition:opacity .4s,transform .4s;opacity:0;transform:scale(.5)}@keyframes serve{from{transform:translateY(-70px) scale(.6);opacity:0}}
+.fly-food{position:absolute;left:0;top:0;width:44px;height:34px;margin:-17px 0 0 -22px;pointer-events:none}
+#cash{position:fixed;right:10px;top:78px;background:#1f6b59;color:#fff;font-weight:700;font-size:17px;line-height:1;padding:13px 16px 9px;border-radius:24px;box-shadow:0 3px 0 #0d3f34;white-space:nowrap}#cash.low{top:152px}#cash.ching{animation:cash .5s}@keyframes cash{40%{transform:scale(1.250)}}
+.arrow.word{font-weight:700;font-size:17px;line-height:1;padding-top:4px}#dresses small{display:block;font-size:14px;line-height:1.100;color:var(--berry);padding-top:2px}
+/* the secret cafe: shut (in the box), going (the box opens), open */
+#cafeDoor,#bigBox .lid,#bigBox .wall,#bigBox .tagc{transform-box:fill-box;transform-origin:50% 100%}#dubai:not([data-shop]) #cafeDoor{visibility:hidden}#dubai[data-shop=open] #bigBox{display:none}
+#dubai[data-shop=going] #cafeDoor{animation:rise 1.100s cubic-bezier(.25,1.3,.45,1) .25s both}@keyframes rise{from{transform:scale(.72,.12)}55%{transform:scale(.96,1.070)}78%{transform:scale(1.020,.97)}}
+#dubai[data-shop=going] #bigBox{pointer-events:none;animation:none}#dubai[data-shop=going] .lid{transform:translate(90px,-760px) rotate(55deg);transition:transform 1.300s cubic-bezier(.2,.7,.5,1)}#dubai[data-shop=going] .wall{transform:scale(1.120,0);opacity:0;transition:transform .55s cubic-bezier(.5,0,.8,.6),opacity .15s .42s}#dubai[data-shop=going] .tagc{opacity:0;transition:opacity .2s}
+#bigBox svg{overflow:visible}#bigBox.wobble{animation:wobble .3s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-1.800deg) scale(1.010,.98)}to{transform:rotate(1.800deg) scale(.99,1.030)}}
+#hero.fly .fig canvas{clip-path:inset(0 0 179px 0)}#baba.fly .fig canvas{clip-path:inset(0 0 200px 0)}#hero.sit .fig canvas{clip-path:inset(0 0 124px 0)}#baba.sit .fig canvas{clip-path:inset(0 0 138px 0)}.fly .fig div,.sit .fig div{display:none}
+
 /* letter */
 dialog{border:0;padding:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px;color:var(--ink);background:repeating-linear-gradient(0deg,#f07ca280 0 14px,#fff0 14px 28px),repeating-linear-gradient(90deg,#f07ca280 0 14px,#fff0 14px 28px),#fff}
 dialog::backdrop{background:#0d1735b3}
@@ -91,8 +111,8 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 #paper .sign{color:var(--berry);margin-top:18px}
 #paper button{display:block;margin:18px auto 0;min-height:52px;padding:12px 28px 8px;border-radius:28px;background:var(--red);color:#fff;font:700 18px/1.2 var(--font)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:470px){#top{gap:8px;padding:10px 8px}#map{padding:3px 4px}#map button{width:clamp(34px,9.800vw,42px)}#map svg{width:27px;height:27px}}
-@media(max-height:520px){#map button{height:31px!important}#map svg{width:24px;height:24px}}
+@media(max-width:470px){#top{gap:8px;padding:10px 8px}#map{padding:3px 4px}#map button{width:clamp(28px,8.500vw,42px)}#map svg{width:27px;height:27px}}
+@media(max-height:520px){#map{display:grid;grid-template-columns:1fr 1fr;border-radius:24px}#map button{height:40px!important;width:42px}#map svg{width:25px;height:25px}}
 
 /* wardrobe */
 #robe{left:112px;top:438px;width:128px;height:262px}
@@ -113,13 +133,14 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 #robeSay{margin-block:2px 0;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hanger{position:fixed;left:10px;top:76px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #8c123633}
 #hanger.low{top:150px}#hanger[hidden]{display:none}#hanger svg{width:28px;height:28px}
+@media(max-width:600px) and (min-height:521px){#hanger.low,#cash.low{top:clamp(150px,60vw,250px)}}
 #mystery{left:-15px;top:408px;width:190px;height:300px;transform-origin:50% 100%;animation:nudge 3.200s ease-in-out infinite}
 #mystery.shake{animation:shake .5s}
 #mystery.burst{animation:burst .45s ease-out forwards;pointer-events:none}
 @keyframes nudge{0%,86%,100%{transform:none}89%,95%{transform:rotate(-2.500deg)}92%,98%{transform:rotate(2.500deg)}}
 @keyframes burst{40%{transform:scale(1.150,.8)}to{transform:scale(1.600,1.300);opacity:0}}
 #mystery[hidden]{display:none}
-@media(max-height:520px){#sheet{padding:6px 0;left:auto;width:min(560px,66vw);border-radius:24px 0 0 0}#dresses svg{height:62px}#dresses button{flex-basis:84px;font-size:13px}#sheet header button{min-height:40px}#robeSay{display:none}#hanger,#hanger.low{top:10px}}
+@media(max-height:520px){#sheet{padding:6px 0;left:auto;width:min(560px,66vw);border-radius:24px 0 0 0}#dresses svg{height:62px}#dresses button{flex-basis:84px;font-size:13px}#sheet header button{min-height:40px}#robeSay{display:none}#hanger,#hanger.low{top:10px}#cash,#cash.low{right:auto;left:68px;top:10px}}
 </style>
 </head>
 <body>
@@ -127,29 +148,37 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 <main id="stage">
   <canvas id="bg"></canvas>
   <div id="scale"><div id="world">
-    <section class="st" data-i="0"><h1>Happy birthday, <b>Cheruthu!</b></h1></section>
-    <section class="st" data-i="1" id="s1"></section>
-    <section class="st" data-i="2" id="s2"></section>
-    <section class="st" data-i="3" id="s3"></section>
-    <section class="st" data-i="4" id="s4"></section>
-    <section class="st" data-i="5" id="s5"></section>
-    <section class="st" data-i="6" id="s6"></section>
+    <div id="cafeIn" class="who" hidden></div>
+    <section class="st" data-i="0"><h1>Happy birthday, <b>Cheruthu!</b></h1><div id="dubai"></div></section>
+    <section class="st" data-i="1" id="college"></section>
+    <section class="st" data-i="2" id="s1"></section>
+    <section class="st" data-i="3" id="s2"></section>
+    <section class="st" data-i="4" id="s3"></section>
+    <section class="st" data-i="5" id="s4"></section>
+    <section class="st" data-i="6" id="s5"></section>
+    <section class="st" data-i="7" id="s6"></section>
+    <div id="planeBack" class="who"></div>
     <div id="baba" class="who"><div class="fig"></div><button class="tap" id="tapBaba" aria-label="Tap Baba"></button></div>
     <div id="hero" class="who"><div class="fig"></div><button class="tap" id="touch" aria-label="Tap Cheruthu"></button><button class="tap" id="pet" aria-label="Pet the cat" hidden></button></div>
     <div id="catBox" class="who"><button id="cat" aria-label="Call the cat"></button></div>
+    <div id="plane" class="who"></div>
+    <div id="cafeTable" class="who" hidden></div>
     <div id="drops"></div>
   </div></div>
   <canvas id="fx"></canvas>
 </main>
 <nav id="top" aria-label="Places on the walk"><div id="map"></div>
   <button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#8c1236" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="#8c1236"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5m0-5l-5 5"/></svg></button>
+  <div id="cash" hidden></div>
   <button id="hanger" aria-label="Open the wardrobe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#8c1236" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 7a2.500 2.500 0 1 1 3.500 2.300q-1 .5-1 1.700M12 11L3 17q-1 2 1 2h16q2 0 1-2z"/></svg></button>
 </nav>
 <div id="ui">
-  <div id="say" data-who="Cheruthu"><b id="who">Cheruthu</b><p id="line" aria-live="polite">Hi Aliya! I’m you, but anime. Come for a walk with me, I have surprises for you. You can tap me too!</p></div>
+  <div id="say" data-who="Cheruthu"><b id="who">Cheruthu</b><p id="line" aria-live="polite">Hi Aliya! I’m you, but anime. Look, we are in Dubai, my first home! And what is that giant gift box?</p></div>
   <div id="ctl">
     <button class="arrow" id="left" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M15 4L6 12l9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="arrow word" id="leave" hidden>Leave</button>
     <button id="act">Let’s go!</button>
+    <button class="arrow word" id="order" hidden>Menu</button>
     <button class="arrow" id="right" aria-label="Walk right"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
@@ -165,6 +194,9 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 </div></dialog>
 <script src="cat.js"></script>
 <script src="people.js"></script>
+<script src="rig.js"></script>
+<script src="cafe.js"></script>
+<script src="dubai.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

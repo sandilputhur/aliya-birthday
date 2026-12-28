@@ -17,7 +17,7 @@ const WISHES = [
 ];
 const TAPS = [
   'Hey! That tickles!',
-  'One second, I’m just replying to this message…',
+  'One second, I’m dreaming about cake…',
   'Today is MY day. You know that, right?',
   'Did you see my mehndi? Pretty, isn’t it?',
   'Where’s the cake? Someone said there’s cake.',
@@ -40,10 +40,16 @@ const MEET = [
   [C_, 'Spider-Man?! At my birthday? Wait a second… I know those curls!'],
   [B_, 'Haha, you caught me! Happy birthday, Cheruthu! Did you think I would miss this?'],
   [C_, 'BABA!! You came!'],
+  [B_, 'You came all the way from Dubai to study, and you became my own little sister.'],
   [B_, 'And look at you, all dressed up! Come, walk with me. I have more to show you.']
 ];
+// Dubai: what she says when something is tapped, and in the plane.
+const CAMEL = ['Hello, camel! Do you remember me?', 'He is smiling at me! Or is he hungry?', 'Slow and steady. That camel has no exams.'];
+const RADIO = ['Hello listeners! You are listening to 90.8 FM, and today is MY birthday!', 'This next song is for everyone at Media Village!', 'On air in three, two, one… cake!'];
+const FLY = ['Bye bye, Dubai! Thank you for all the memories.', 'Look, the sea! Kerala, here I come!'], FLYBACK = 'Back to Dubai for a little while. Hold on tight!';
 const PLACES = [
-  { id: 'start', name: 'Start', x: 0, off: 0, who: C_, say: 'We’re back at the start! Shall we walk again?', act: 'Let’s go!' },
+  { id: 'dubai', name: 'Dubai', x: -4200, off: 0, pad: 1300, who: C_, say: 'Dubai! My first home. So many memories here!', act: 'Fly to Kerala' },
+  { id: 'college', name: 'College', x: 0, off: -140, pad: 900, who: C_, say: 'St Joseph, Media Village! I came only to study. But here I found a new family too!', act: 'Next place' },
   { id: 'pop', name: 'Balloons', x: 1000, off: -110, who: C_, say: 'Balloons! There’s a wish hiding in each one. Pop them!', act: 'Next place' },
   { id: 'dress', name: 'Dress up', x: 2000, off: 0, who: C_, say: 'My wardrobe! What should I wear today? You choose!', act: 'Open wardrobe' },
   { id: 'baba', name: 'A surprise', x: 2900, off: -80, who: B_, say: 'I was sitting in that box for so long, Cheruthu. My legs still hurt!', act: 'Walk with Baba' },
@@ -52,7 +58,9 @@ const PLACES = [
   { id: 'gift', name: 'Gift', x: 5800, off: -160, who: B_, say: 'This one is from me, Cheruthu. Open it!', act: 'Open the gift' }
 ];
 const AT = {}; PLACES.forEach((p, i) => AT[p.id] = i);
-const SWEET = 3800, BLOW = PLACES[AT.cake].x - 150, MEETX = 2820, MAX = 5960, MIN = -150;
+const SWEET = 3800, BLOW = PLACES[AT.cake].x - 150, MEETX = 2820, MAX = 5960, HOME = PLACES[0].x, MIN = HOME - 330;
+// the plane waits at BOARD and lands at LAND; the sea lies between SEA0 and SEA1
+const BOARD = HOME + 980, LAND = -900, SEA0 = HOME + 1330, SEA1 = -1290, CAFEX = HOME - 4000;
 
 /* ---------- pictures ---------- */
 const ICON = [
@@ -65,6 +73,7 @@ const ICON = [
 ];
 const FACE = '<path d="M5 28Q5 19 15 19T25 28Z" fill="#f0665f"/><circle cx="15" cy="13" r="8" fill="#d39a70"/><path d="M6 14Q3 10 5 7 5 3 10 3 14 0 19 2 25 3 25 8 27 11 24 14 23 9 18 9 11 11 8 9 7 11 6 14Z" fill="#17131b"/><g fill="none" stroke="#3a3346" stroke-width="1.500"><circle cx="11.500" cy="13.500" r="2.600"/><circle cx="18.500" cy="13.500" r="2.600"/></g><path d="M12 18q3 2 6 0" stroke="#3a1a14" stroke-width="1.500" fill="none" stroke-linecap="round"/>';
 ICON.splice(3, 0, '<path d="M4 11h22v16H4z" fill="#8a5fb0"/><path d="M2 6h26v7H2z" fill="#a77fcb"/><path d="M11.500 17q0-3.500 3.500-3.500t3.500 3.200q0 2-2.300 3-1.200.6-1.200 2.300" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="15" cy="25" r="1.600" fill="#fff"/>');
+ICON.splice(0, 1, DUBAI.icon, DUBAI.cap); // Dubai and the college come first
 const SWEETS = [
   '<circle r="25" fill="#f0a42e"/><path d="M-25 0A25 25 0 0 0 24 8Q4 20-25 0Z" fill="#c9741a" opacity=".55"/><g fill="#fbe08f"><circle cx="-9" cy="-11" r="3"/><circle cx="6" cy="-15" r="3"/><circle cx="13" cy="-3" r="3"/><circle cx="-3" cy="2" r="3"/><circle cx="-16" cy="1" r="3"/></g><path d="M-2-8l8 3-7 4z" fill="#6f9a3e"/>',
   '<path d="M-27 9Q-22-19 9-23Q28-23 25-12Q4-7-7 15Q-20 25-27 9Z" fill="#e9a233"/><path d="M-27 9Q-20 25-7 15Q4-7 25-12Q8 0 0 18Q-18 34-27 9Z" fill="#b9691a"/><path d="M-15 0l4 3M-4-9l4 3M8-15l4 2" stroke="#fbe08f" stroke-width="4" stroke-linecap="round"/>',
@@ -79,6 +88,7 @@ const ITEMS = [['wings', 'Wings', '-50 160 420 260'], ['shades', 'Sunglasses', '
 
 /* ---------- build the places ---------- */
 PLACES.forEach((p, i) => document.querySelector(`[data-i="${i}"]`).style.left = p.x + 'px');
+$('dubai').innerHTML = DUBAI.place; $('college').innerHTML = DUBAI.college; $('plane').innerHTML = DUBAI.plane; $('planeBack').innerHTML = DUBAI.planeBack; $('cafeIn').innerHTML = CAFE.inside; $('cafeTable').innerHTML = CAFE.table;
 $('s1').innerHTML = `<svg class="art" width="1" height="720"><g fill="none" stroke="#8c1236" stroke-width="1.600" opacity=".65">${BAL.map(([x, y], i) => `<path id="str${i}" d="M${x + 46} ${y + 116}Q${x + 70} ${y + 260} 150 590"/>`).join('')}</g>
   <path d="M86 694L98 590H204L216 694Z" fill="#b9753a"/><path d="M98 590H124L112 694H86Z" fill="#8f5524"/><path d="M95 616H208M91 650H212" stroke="#8f5524" stroke-width="4"/><path d="M90 576H212V600H90Z" fill="#fff"/><path d="M90 576h15v24H90zM120 576h15v24h-15zM150 576h15v24h-15zM180 576h15v24h-15z" fill="#f07ca2"/><path d="M150 594q-26-24-30 0 8 12 30 0 26-24 30 0-8 12-30 0" fill="#d3213f"/></svg>` +
   BAL.map(([x, y, c], i) => `<button class="pop" data-b="${i}" aria-label="Balloon ${i + 1}" style="left:${x}px;top:${y}px"><div class="sway" style="animation-delay:${-i * .7}s">${balloon(COL[c])}</div></button>`).join('');
@@ -108,12 +118,15 @@ let fit = start_(LOOKS.hill.fit), bfit = { top: 'glass', bottom: 'arches', face:
 girl.dress(fit); baba.dress(bfit);
 
 /* ---------- state ---------- */
-let x = 0, tx = null, vel = 0, dir = 1, phase = 0, hop = 0, hv = 0, pose = 'phone', mood = '', moodT = 0, cam = 0, camV = 0, here = 0, key = 0, time = 0;
+let x = HOME, tx = null, vel = 0, dir = 1, phase = 0, hop = 0, hv = 0, pose = 'rest', mood = '', moodT = 0, cam = HOME, camV = 0, here = 0, key = 0, time = 0;
 let popped = [], done = [], out = 0, blowing = false, wind = 0, shakes = 0, opened = false, lamps = 0, tapN = 0;
 let robe = false, who = 'girl', slot = 'look';
 let joined = false, talk = null, speaker = C_, talkT = 0;
 const B = { x: 2980, v: 0, ph: 0, dir: -1, pose: 'rest', mood: '', t: 0, hop: 0, hv: 0, n: 0 };
 const K = { s: 'sit', x: 1500, y: 700, v: 0, ph: 0, dir: 1, t: 0, fx: 0, fy: 0, pets: 0, d: 1 };
+const A = { on: false, alt: 0, tilt: 0, face: 1, mid: false, seat: 0, x: BOARD }; // the plane
+let D = null, wipe = null, cafe = null, low = 0, rich = false, shop = false, feast = 0, hush = 0; // D: the flight straight from the gift. shop: the giant present in Dubai is open and the cafe is out. cafe: set while they are inside
+const AP = { svg: $('plane').firstElementChild }; $('plane').querySelectorAll('[data-f]').forEach(n => AP[n.dataset.f] = n);
 let game = null, left = 10;
 let sharp = 2, slow = 0; // canvas sharpness drops if the phone is struggling
 let vw, vh, S, OY, viewW, dpr, baseY = 0, lift = 0, liftTo = 0; // lift: the scene slides up while the wardrobe is open
@@ -134,7 +147,11 @@ function label() {
   else if (is('dress') && has('dress')) t = 'Next place';
   else if (is('sweet')) t = game ? `${10 - left} of 10` : has('sweet') ? 'Next place' : t;
   else if (is('cake') && out >= 5) t = 'Next place';
-  else if (is('gift') && opened) t = 'Read the letter';
+  else if (is('gift') && opened) t = rich ? 'Fly to Dubai' : 'Read the letter';
+  else if (is('dubai') && rich && !feast) t = shop ? 'Enter the café' : hush ? 'Wow…' : 'Open the big gift';
+  if (D || A.on) t = 'Flying…'; if (cafe) t = !cafe.down ? 'Sit down' : cafe.dishes.some(Boolean) ? 'Take a bite' : 'See the menu';
+  for (const [i, v] of [['left', !cafe], ['right', !cafe], ['leave', !!cafe], ['order', !!cafe]]) $(i).hidden = !v;
+  $('cash').hidden = !rich; $('cash').textContent = '∞ dirhams'; $('knock').textContent = shop ? 'Tap to go in' : rich ? 'Open me!' : 'What is this?'; $('knock').style.visibility = hush ? 'hidden' : '';
   $('act').textContent = t;
 }
 function setY() { OY = baseY - lift; $('scale').style.transform = `translate(${vw / 2}px,${OY.toFixed(2)}px) scale(${S})`; }
@@ -143,7 +160,7 @@ function resize() {
   for (const k of [bg, fx]) { k.width = vw * dpr; k.height = vh * dpr; }
   const ui = vh <= 520 ? 84 : 206;
   S = Math.min(vh <= 520 ? (vh - ui - 18) / 700 : (vh - ui - 84) / 612, vw / 470); baseY = OY = vh - ui - 18 - 700 * S; if (robe) liftTo = Math.max(0, $('sheet').offsetHeight + 16 - (ui + 18)); viewW = vw / S;
-  setY();
+  PEOPLE.px = S * Math.min(devicePixelRatio || 1, 2); setY();
 }
 
 /* ---------- sound: a small music box ---------- */
@@ -168,9 +185,13 @@ function drawFx(dt) {
   f.setTransform(dpr, 0, 0, dpr, 0, 0); f.clearRect(0, 0, vw, vh);
   rockets = rockets.filter(r => { r.y -= dt * 900; f.strokeStyle = '#ffe9b0'; f.lineWidth = 3; f.beginPath(); f.moveTo(r.x, r.y); f.lineTo(r.x, r.y + 26); f.stroke(); if (r.y <= r.ty) { burst(r.x, r.ty); return false; } return true; });
   webs = webs.filter(w => { w.t -= dt; const X = sx(B.x) + B.dir * 34 * S, Y = sy(318), k = Math.min(1, (.7 - w.t) * 7), ex = X + B.dir * vw * .4 * k, ey = Y - (Y + 40) * k; f.globalAlpha = Math.min(1, w.t * 4); f.strokeStyle = '#fff'; f.lineWidth = 3; f.beginPath(); f.moveTo(X, Y); f.quadraticCurveTo((X + ex) / 2, (Y + ey) / 2 + 26 * w.t, ex, ey); f.stroke(); f.lineWidth = 1.500; for (let i = 1; i < 9; i++) { const u = i / 9 * k; f.beginPath(); f.arc(X + (ex - X) * u, Y + (ey - Y) * u + 5, 5, 0, 3.200); f.stroke(); } f.globalAlpha = 1; return w.t > 0; });
-  bits = bits.filter(b => { b.life -= dt; if (b.life <= 0) return false; const k = Math.exp(-b.d * dt); b.vx *= k; b.vy = b.vy * k + b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; f.globalAlpha = Math.min(1, b.life * 1.600); f.fillStyle = b.c; if (b.k === 2) { const q = b.r, hx = b.x + Math.sin(b.life * 5 + b.a) * 5; f.beginPath(); f.moveTo(hx, b.y + q); f.bezierCurveTo(hx - q * 2, b.y - q * .4, hx - q * .8, b.y - q * 1.500, hx, b.y - q * .5); f.bezierCurveTo(hx + q * .8, b.y - q * 1.500, hx + q * 2, b.y - q * .4, hx, b.y + q); f.fill(); } else if (b.k) { f.beginPath(); f.arc(b.x, b.y, b.r, 0, TAU); f.fill(); } else { b.a += b.w * dt; f.save(); f.translate(b.x, b.y); f.rotate(b.a); f.fillRect(-b.r / 2, -b.r / 3, b.r, b.r * .66 * Math.abs(Math.cos(b.a))); f.restore(); } return true; });
+  bits = bits.filter(b => { b.life -= dt; if (b.life <= 0) return false; const k = Math.exp(-b.d * dt); b.vx *= k; b.vy = b.vy * k + b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; f.globalAlpha = Math.min(1, b.life * 1.600); f.fillStyle = b.c; if (b.k === 3) { b.a += b.w * dt; f.save(); f.translate(b.x, b.y); f.rotate(b.a * .4); f.scale(1, .35 + .65 * Math.abs(Math.cos(b.a))); f.fillStyle = b.c; f.fillRect(-19, -10, 38, 20); f.strokeStyle = '#fff'; f.lineWidth = 1.500; f.strokeRect(-16, -7, 32, 14); f.beginPath(); f.arc(0, 0, 4.500, 0, TAU); f.stroke(); f.restore(); } else if (b.k === 2) { const q = b.r, hx = b.x + Math.sin(b.life * 5 + b.a) * 5; f.beginPath(); f.moveTo(hx, b.y + q); f.bezierCurveTo(hx - q * 2, b.y - q * .4, hx - q * .8, b.y - q * 1.500, hx, b.y - q * .5); f.bezierCurveTo(hx + q * .8, b.y - q * 1.500, hx + q * 2, b.y - q * .4, hx, b.y + q); f.fill(); } else if (b.k) { f.beginPath(); f.arc(b.x, b.y, b.r, 0, TAU); f.fill(); } else { b.a += b.w * dt; f.save(); f.translate(b.x, b.y); f.rotate(b.a); f.fillRect(-b.r / 2, -b.r / 3, b.r, b.r * .66 * Math.abs(Math.cos(b.a))); f.restore(); } return true; });
   f.globalAlpha = 1;
+  if (wipe) { // a round curtain closes, the place changes, and it opens again
+    wipe.t += dt / .55; if (wipe.t >= 1 && wipe.fn) { const fn = wipe.fn; wipe.fn = null; wipe.t = 1; fn(); } const r = Math.abs(1 - wipe.t) ** 1.500 * Math.hypot(vw, vh) * .55; f.fillStyle = '#8c1236'; f.beginPath(); f.rect(0, 0, vw, vh); f.arc(vw / 2, vh * .42, wipe.t < 2 ? r : 1e4, 0, TAU, true); f.fill(); if (wipe.t >= 2) { wipe = null; f.clearRect(0, 0, vw, vh); }
+  }
 }
+function notes(px, py, n) { for (let i = 0; i < (still ? 10 : n); i++) bits.push({ x: px + rnd(-60, 60), y: py, vx: rnd(-330, 330), vy: rnd(-760, -260), g: 420, d: .9, life: rnd(2.200, 4.200), c: ['#2f8f6a', '#3aa57c', '#c98f3a', '#4a8fd0'][i % 4], a: rnd(0, 6), w: rnd(-7, 7), r: 0, k: 3 }); }
 const sx = wx => vw / 2 + (wx - cam) * S, sy = wy => OY + wy * S;
 
 /* ---------- landscape: morning, sunset, night ---------- */
@@ -182,20 +203,23 @@ const PAL = {
   w: ['#fff8fa', '#ffeade', '#a9a0c6'], p: ['#f58fb4', '#ee7f92', '#8a4f8c'], trunk: ['#8b6544', '#6b4640', '#141c3a']
 };
 for (const k in PAL) PAL[k] = PAL[k].map(hex);
-let tod = 0; const C = {};
-function colours() { const i = Math.min(1, tod | 0), t = tod - i; for (const k in PAL) { const a = PAL[k][i], b = PAL[k][i + 1]; C[k] = `rgb(${a.map((v, j) => Math.round(lerp(v, b[j], t)))})`; } }
+const DUBAI_SKY = { top: hex('#86cbe8'), mid: hex('#fbeedd'), low: hex('#ffd9a6') };
+let tod = 0, inDubai = 1, inKerala = 0; const C = {};
+function colours() { const i = Math.min(1, tod | 0), t = tod - i; for (const k in PAL) { const a = PAL[k][i], b = PAL[k][i + 1]; C[k] = `rgb(${a.map((v, j) => { const n = lerp(v, b[j], t); return Math.round(DUBAI_SKY[k] ? lerp(n, DUBAI_SKY[k][j], inDubai) : n); })})`; } }
 const HILLS = [{ p: .08, y: 420, a: 130, f: .0032, s: 1, k: 'h0' }, { p: .16, y: 500, a: 95, f: .0043, s: 4, k: 'h1' }, { p: .3, y: 580, a: 66, f: .0056, s: 9, k: 'h2' }, { p: .5, y: 645, a: 34, f: .0068, s: 2, k: 'h3' }];
 const hy = (h, u) => h.y - h.a * (.55 * Math.sin(u * h.f + h.s) + .3 * Math.sin(u * h.f * 2.300 + h.s * 2) + .15 * Math.sin(u * h.f * 5.100 + h.s));
 const hash = n => { const v = Math.sin(n * 127.100) * 43758.5; return v - Math.floor(v); };
-const PALMS = [-560, -410, 380, 540, 640, 1350, 1640, 1720, 2390, 2560, 3270, 3420, 4260, 4400, 5260, 5390, 6200, 6360];
+const PALMS = [-1130, -640, -500, 520, 640, 1350, 1640, 1720, 2390, 2560, 3270, 3420, 4260, 4400, 5260, 5390, 6200, 6360, HOME - 700, HOME - 520, HOME + 555, HOME + 1240];
 function palm(px, i) {
+  const sand = px < SEA0, tree = sand ? '#5c9a5e' : C.tree, trunk = sand ? '#a97c50' : C.trunk;
   const h = 330 + hash(i) * 130, lean = (hash(i + 9) - .5) * 120, tx = px + lean, ty = 690 - h, sw = still ? 0 : Math.sin(time * .9 + i) * 5;
-  c.strokeStyle = C.trunk; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, 696); c.quadraticCurveTo(px + lean * .1, 690 - h * .55, tx, ty); c.stroke();
-  c.fillStyle = C.tree;
+  c.strokeStyle = trunk; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, 696); c.quadraticCurveTo(px + lean * .1, 690 - h * .55, tx, ty); c.stroke();
+  c.fillStyle = tree;
   for (let j = 0; j < 9; j++) { const a = -Math.PI * 1.120 + j * Math.PI * 1.240 / 8, L = 128 + hash(i * 7 + j) * 26, ex = tx + Math.cos(a) * L + sw, ey = ty + Math.sin(a) * L * .62 + 46, mx = tx + Math.cos(a) * L * .55, my = ty + Math.sin(a) * L * .85 - 18; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my - 14, ex, ey); c.quadraticCurveTo(mx, my + 22, tx, ty); c.fill(); }
-  c.fillStyle = C.trunk; for (const d of [-9, 5]) { c.beginPath(); c.arc(tx + d, ty + 10, 10, 0, TAU); c.fill(); }
+  c.fillStyle = trunk; for (const d of [-9, 5]) { c.beginPath(); c.arc(tx + d, ty + 10, 10, 0, TAU); c.fill(); }
 }
 function scene() {
+  if (cafe) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f3cfa6'; c.fillRect(0, 0, bg.width, bg.height); return; }
   colours();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const g = c.createLinearGradient(0, 0, 0, OY + 620 * S); g.addColorStop(0, C.top); g.addColorStop(.55, C.mid); g.addColorStop(1, C.low); c.fillStyle = g; c.fillRect(0, 0, vw, vh);
@@ -207,40 +231,57 @@ function scene() {
   if (night < 1) { c.globalAlpha = 1 - night; c.fillStyle = 'rgba(255,247,214,.35)'; c.beginPath(); c.arc(sX, sunY, 92, 0, TAU); c.fill(); c.fillStyle = '#fff6d2'; c.beginPath(); c.arc(sX, sunY, 58, 0, TAU); c.fill(); }
   if (night > 0) { c.globalAlpha = night; const my = lerp(400, 250, night); c.fillStyle = '#fff3d6'; c.beginPath(); c.arc(sX, my, 40, 0, TAU); c.fill(); c.fillStyle = '#ecd9b8'; for (const [a, b, r] of [[-12, -8, 9], [12, 10, 7], [6, -18, 5]]) { c.beginPath(); c.arc(sX + a, my + b, r, 0, TAU); c.fill(); } }
   c.globalAlpha = 1;
-  HILLS.forEach((h, n) => {
+  if (inKerala < 1) {
+    const w = c.createLinearGradient(0, 540, 0, 720); w.addColorStop(0, '#a5dbdd'); w.addColorStop(1, '#5bbcc4'); c.fillStyle = w; c.fillRect(-half - 20, 545, viewW + 40, 900);
+    if (inDubai > 0) DUBAI.skyline(c, cam - HOME, half, still ? 3 : time, inDubai);
+  }
+  c.save(); c.translate(0, (1 - inKerala) * 420);
+  if (inKerala > 0) HILLS.forEach((h, n) => {
     const o = cam * h.p; c.fillStyle = C[h.k]; c.beginPath(); c.moveTo(-half - 20, 900);
     const u0 = Math.floor((o - half - 20) / 14) * 14; for (let u = u0; u < o + half + 40; u += 14) c.lineTo(u - o, hy(h, u)); c.lineTo(half + 40, 900); c.fill();
     if (n === 2) { c.fillStyle = C.tree; c.globalAlpha = .5; for (let i = Math.floor((o - half) / 46) - 1; i < (o + half) / 46 + 1; i++) { const r = 14 + hash(i) * 20, u = i * 46 + hash(i + 5) * 24; c.beginPath(); c.arc(u - o, hy(h, u) - r * .3, r, 0, TAU); c.arc(u - o + r, hy(h, u) + 2, r * .8, 0, TAU); c.fill(); } c.globalAlpha = 1; }
     if (n === 3) { c.strokeStyle = C.row; c.lineWidth = 9; c.lineCap = 'round'; c.setLineDash([20, 13]); for (let r = 0; r < 4; r++) { c.lineDashOffset = o; c.beginPath(); for (let u = u0; u < o + half + 40; u += 14) c.lineTo(u - o, hy(h, u) + 14 + r * 20); c.stroke(); } c.setLineDash([]); }
     if (n < 3) { const m = c.createLinearGradient(0, h.y - 40, 0, h.y + 170); const w = tod < 1 ? '255,250,244' : '255,200,205', q = (n === 0 ? .55 : .4) * (1 - night * .75); m.addColorStop(0, `rgba(${w},0)`); m.addColorStop(1, `rgba(${w},${q})`); c.fillStyle = m; c.beginPath(); c.moveTo(-half - 20, 900); for (let u = u0; u < o + half + 40; u += 14) c.lineTo(u - o, hy(h, u)); c.lineTo(half + 40, 900); c.fill(); }
   });
+  c.restore(); if (cam < LAND && cam > BOARD - 600) DUBAI.clouds(c, cam, half, SEA0 - 100, SEA1 + 100);
   if (lamps > 0) for (let i = 0; i < 22; i++) { const v = 18 + hash(i) * 22, y = 560 - ((lamps * v + hash(i + 40) * 760) % 760), a = night * clamp(lamps / 4, 0, 1) * clamp((560 - y) / 90, 0, 1) * clamp((y - 215) / 70, 0, 1), px = (hash(i + 80) - .5) * viewW + Math.sin(time * .5 + i) * 14, k = .5 + hash(i + 20) * .7; c.globalAlpha = a; c.fillStyle = 'rgba(255,190,90,.2)'; c.beginPath(); c.arc(px, y, 40 * k, 0, TAU); c.fill(); c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(px - 15 * k, y - 18 * k); c.quadraticCurveTo(px, y - 34 * k, px + 15 * k, y - 18 * k); c.lineTo(px + 11 * k, y + 18 * k); c.lineTo(px - 11 * k, y + 18 * k); c.fill(); c.fillStyle = '#fff0b8'; c.beginPath(); c.arc(px, y + 9 * k, 7 * k, 0, TAU); c.fill(); }
   c.globalAlpha = 1;
   const L = cam - half, B = (vh - OY) / S + 10; c.translate(-cam, 0);
   PALMS.forEach((p, i) => { if (Math.abs(p - cam) < half + 260) palm(p, i); });
-  // grass bank, then the gingham path taken from the skirt
-  c.fillStyle = C.grass; c.beginPath(); c.moveTo(L - 20, B); for (let u = Math.floor(L / 12) * 12 - 12; u < L + viewW + 24; u += 12) c.lineTo(u, 672 + (u / 12 % 2 ? 7 : 0) + Math.sin(u * .02) * 4); c.lineTo(L + viewW + 20, B); c.fill();
+  const R = L + viewW; if (L < SEA1 && R > SEA0) { DUBAI.sea(c, Math.max(L - 5, SEA0 - 90), Math.min(R + 5, SEA1 + 90), B, still ? 0 : time); DUBAI.boats(c, SEA0 + 520, SEA1 - 420, still ? 0 : time); }
+  if (R > SEA1) shore(L, B, SEA1, 1); if (L < SEA0) shore(L, B, SEA0, -1);
+}
+// one side of the sea: s = 1 is everything right of the edge (Kerala), -1 everything left of it (Dubai)
+function shore(L, B, edge, s) {
+  const sand = s < 0; c.save(); c.beginPath(); c.moveTo(edge, 600); c.lineTo(edge, 802); c.quadraticCurveTo(edge - s * 14, 830, edge - s * 70, B); c.lineTo(edge + s * 9e4, B); c.lineTo(edge + s * 9e4, 600); c.clip();
+  // grass bank (or sand), then the gingham path taken from the skirt
+  c.fillStyle = sand ? '#efcd92' : C.grass; c.beginPath(); c.moveTo(L - 20, B); for (let u = Math.floor(L / 12) * 12 - 12; u < L + viewW + 24; u += 12) c.lineTo(u, 672 + (u / 12 % 2 ? 7 : 0) + Math.sin(u * .02) * 4); c.lineTo(L + viewW + 20, B); c.fill();
   const y0 = 690, rows = 4, q = 28; c.fillStyle = C.w; c.fillRect(L - 5, y0, viewW + 10, rows * q);
   c.beginPath(); for (let u = Math.floor(L / 28) * 28; u < L + viewW + 28; u += 28) c.arc(u + 14, y0 + rows * q, 14, 0, Math.PI); c.fill();
   c.fillStyle = C.p; c.globalAlpha = .55; for (let u = Math.floor(L / 56) * 56; u < L + viewW; u += 56) c.fillRect(u, y0, q, rows * q); for (let r = 0; r < rows; r += 2) c.fillRect(L - 5, y0 + r * q, viewW + 10, q); c.globalAlpha = 1;
-  for (let i = Math.floor(L / 37) - 1; i < (L + viewW) / 37 + 1; i++) { const u = i * 37 + hash(i) * 20, y = 836 + hash(i + 3) * 170; c.fillStyle = C.turf; c.beginPath(); c.moveTo(u - 9, y); c.lineTo(u - 6, y - 17); c.lineTo(u, y - 3); c.lineTo(u + 3, y - 22); c.lineTo(u + 8, y); c.fill(); if (i % 3 === 0) { c.fillStyle = i % 2 ? C.w : C.p; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(u + 18 + Math.cos(a * 1.257) * 6, y - 14 + Math.sin(a * 1.257) * 6, 4.600, 0, TAU); c.fill(); } c.fillStyle = '#f0b932'; c.beginPath(); c.arc(u + 18, y - 14, 3.600, 0, TAU); c.fill(); } }
+  for (let i = Math.floor(L / 37) - 1; i < (L + viewW) / 37 + 1; i++) { const u = i * 37 + hash(i) * 20, y = 836 + hash(i + 3) * 170; if (sand) { c.strokeStyle = '#dbb170'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(u - 16, y); c.quadraticCurveTo(u, y - 9, u + 16, y); c.stroke(); continue; } c.fillStyle = C.turf; c.beginPath(); c.moveTo(u - 9, y); c.lineTo(u - 6, y - 17); c.lineTo(u, y - 3); c.lineTo(u + 3, y - 22); c.lineTo(u + 8, y); c.fill(); if (i % 3 === 0) { c.fillStyle = i % 2 ? C.w : C.p; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(u + 18 + Math.cos(a * 1.257) * 6, y - 14 + Math.sin(a * 1.257) * 6, 4.600, 0, TAU); c.fill(); } c.fillStyle = '#f0b932'; c.beginPath(); c.arc(u + 18, y - 14, 3.600, 0, TAU); c.fill(); } }
+  c.restore();
 }
 
 /* ---------- places ---------- */
 $('mystery').onclick = () => { if (talk) nextLine(); else tx = MEETX; };
 const limit = () => joined ? MAX : MEETX; // Baba waits here, nobody walks past
-function go(i) { stopGame(); closeRobe(); if (talk) return; tx = Math.min(PLACES[i].x + PLACES[i].off, limit()); wake(); }
+function go(i) { stopGame(); closeRobe(); if (talk || D || wipe) return; if (cafe) return leaveCafe(i); tx = i === AT.dubai ? homeX() : Math.min(PLACES[i].x + PLACES[i].off, limit()); wake(); }
 function enter(i) {
-  here = i; marks(); label(); const p = PLACES[i], id = p.id; if (id === 'dress') $('hanger').hidden = false; $('hanger').classList.toggle('low', id === 'gift' || id === 'start');
+  here = i; marks(); label(); const p = PLACES[i], id = p.id; if (id === 'dress') $('hanger').hidden = false; $('hanger').classList.toggle('low', id === 'gift' || id === 'dubai'); $('cash').classList.toggle('low', id === 'gift' || id === 'dubai');
   if (id === 'baba' && !joined) return;
-  if (id === 'pop' && popped.length === 7) say('All popped! Every one of those wishes is yours now.');
+  if (id === 'dubai' && rich && !shop) say('Remember this giant box, Cheruthu? Now you have all your gifts, so it’s time. Open it!', B_);
+  else if (id === 'dubai' && rich && !feast) say('Come, let’s go in! Order anything you like, it’s all from your gift!', B_);
+  else if (id === 'gift' && rich) say('Your dirhams are waiting. Shall we fly to Dubai? One more surprise is there!', B_);
+  else if (id === 'dubai' && joined) say('So this is your Dubai! Come, show me everything, Cheruthu.', B_);
+  else if (id === 'pop' && popped.length === 7) say('All popped! Every one of those wishes is yours now.');
   else if (id === 'sweet' && has('sweet')) say('No more sweets, Cheruthu! Keep some space for the cake.', B_);
   else if (id === 'cake' && out >= 5) say('Your wish is on its way. Shh, don’t tell anyone. Not even Baba!', B_);
   else if (id === 'gift' && opened) say('Tap the sky, Cheruthu. The fireworks are all yours tonight!', B_);
   else say(p.say, p.who);
   if (p.who === B_) feelB(id === 'sweet' ? 'up' : 'point', 'smile', 2.600);
 }
-function meet() { talk = { i: -1 }; tx = null; key = 0; drag = false; closeRobe(); drop(); marks(); nextLine(); }
+function meet() { baba.prep(BABA_LOOKS.glass.fit); talk = { i: -1 }; tx = null; key = 0; drag = false; closeRobe(); drop(); marks(); nextLine(); }
 const rattle = () => { const b = $('mystery'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .4, 420); };
 function reveal(quick) { $('mystery').classList.add('burst'); $('baba').style.visibility = ''; $('mystery').disabled = true; if (quick) $('mystery').hidden = true; else setTimeout(() => $('mystery').hidden = true, 500); }
 function babaIcon() { const b = document.querySelector(`[data-go="${AT.baba}"]`); b.firstElementChild.innerHTML = FACE; b.setAttribute('aria-label', 'Baba'); }
@@ -255,6 +296,7 @@ function nextLine() {
     () => { feel('shy', '', 9); feelB('rest', '', 9); },
     () => { baba.twirl(() => { bfit = start_(BABA_LOOKS.glass.fit); baba.dress(bfit); confetti(sx(B.x), sy(360), 40, 420); }); feelB('cheer', 'happy', 3.500); ding(79, 84, 88, 91); },
     () => { feel('cheer', 'happy', 3); jump(); jumpB(); hearts(sx(2900), sy(400), 16); hearts(sx(2900), sy(300), 8); ding(79, 84, 88); },
+    () => { feelB('rest', 'happy', 6); feel('shy', 'happy', 4); hearts(sx(2900), sy(380), 14); ding(67, 72, 76); },
     () => feelB('point', 'smile', 30)][talk.i]();
 }
 function pop(i) {
@@ -284,24 +326,26 @@ function drawRobe(keep) {
   const at = $('dresses').scrollLeft, her = who === 'girl', set = slot === 'look' ? (her ? LOOKS : BABA_LOOKS) : (her ? CLOSET : BABA_CLOSET)[slot];
   $('people').hidden = !joined; $('people').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === who)); $('robeName').hidden = joined;
   $('slots').innerHTML = SLOTS[who].map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === slot}">${n}</button>`).join('');
-  $('dresses').innerHTML = Object.keys(set).map(k => { const F = withItem(slot, k); if (slot === 'extra' && !F.extra.includes(k)) F.extra.push(k); if (slot === 'top') F.jacket = 'none'; return `<button data-k="${k}" aria-pressed="${isOn(slot, k)}">${PEOPLE.build(who, F).replace('viewBox="0 0 320 560"', `viewBox="${CROP[slot]}"`).replace('<g data-p="phone">', '<g style="display:none">')}${set[k].name}</button>`; }).join('');
+  $('dresses').innerHTML = Object.keys(set).map(k => { const F = withItem(slot, k); if (slot === 'extra' && !F.extra.includes(k)) F.extra.push(k); if (slot === 'top') F.jacket = 'none'; return `<button data-k="${k}" aria-pressed="${isOn(slot, k)}">${PEOPLE.build(who, F).replace('viewBox="0 0 320 560"', `viewBox="${CROP[slot]}"`)}${set[k].name}</button>`; }).join('');
   $('dresses').scrollLeft = keep ? at : 0;
 }
-function openRobe() { if (game || talk) return; wake(); if (is('dress') && Math.abs(x - 2000) > 60) tx = 2000; else if (!is('dress')) tx = null; key = 0; robe = true; slot = 'look'; who = 'girl'; $('ui').style.visibility = 'hidden'; drawRobe(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
-function closeRobe() { if (!robe) return; robe = false; liftTo = 0; $('sheet').classList.remove('on'); $('ui').style.visibility = ''; }
+let menuOn = false; // the same sheet is also the cafe menu
+function drawMenu() { $('people').hidden = true; $('robeName').hidden = false; $('robeName').textContent = 'What would you like?'; $('slots').innerHTML = CAFE.CATS.map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === slot}">${n}</button>`).join(''); $('dresses').innerHTML = CAFE.MENU.filter(d => d.cat === slot).map(d => `<button data-k="${d.id}">${CAFE.draw(d)}${d.name}<small>${d.price} dirhams</small></button>`).join(''); }
+function openRobe() { if (game || talk || A.on || D || wipe || (cafe && !cafe.down)) return; $('robeName').textContent = 'Cheruthu’s wardrobe'; $('robeSay').textContent = 'What should I wear?'; wake(); if (is('dress') && Math.abs(x - 2000) > 60) tx = 2000; else if (!is('dress')) tx = null; key = 0; robe = true; slot = 'look'; who = 'girl'; $('ui').style.visibility = 'hidden'; drawRobe(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
+function closeRobe() { if (!robe) return; robe = menuOn = false; liftTo = 0; $('sheet').classList.remove('on'); $('ui').style.visibility = ''; }
 function pick(s, k, quiet) {
   const her = who === 'girl', off = s === 'extra' && fit.extra.includes(k), next = withItem(s, k), L = (her ? LOOKS : BABA_LOOKS)[k];
   if (her) { fit = next; rope(); } else bfit = next;
   const F = next, P = her ? girl : baba, px = her ? x : B.x, show = () => { P.dress(F); if (!off) confetti(sx(px), sy(450), 24, 330); };
-  if (['look', 'top', 'bottom', 'jacket'].includes(s) || k === 'mask') P.twirl(show); else show();
+  P.prep(F); if (['look', 'top', 'bottom', 'jacket'].includes(s) || k === 'mask') P.twirl(show); else show();
   off ? ding(72) : ding(72, 79, 84); finish('dress'); label();
   if (her) { feel(k === 'crown' || k === 'wings' ? 'cheer' : 'shy', 'happy', 1.800); if (s === 'extra' && !off) jump(); say(off ? 'Off it goes. What’s next?' : s === 'look' ? L.say : s === 'glasses' && k === 'none' ? 'No glasses. Hello, world!' : (s !== 'top' && s !== 'bottom' && OUTFIT[k]) || PRAISE[nPraise++ % 5]); }
   else { feelB(k === 'mask' || k === 'spider' ? 'up' : 'cheer', 'happy', 1.800); jumpB(); say(s === 'look' ? L.say : FACES[k] || 'You have good taste, Cheruthu!', B_); if (bfit.face === 'mask') thwip(); }
   $('robeSay').textContent = $('line').textContent;
 }
 const wear = k => { who = 'girl'; if (k === 'shades') pick('glasses', fit.glasses === 'black' ? 'none' : 'black'); else pick('extra', k); if (robe) drawRobe(1); };
-$('dresses').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (isOn(slot, k) && slot !== 'extra') return; pick(slot, k); drawRobe(1); $('dresses').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
-$('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; slot = b.dataset.s; const at = $('slots').scrollLeft; drawRobe(); $('slots').scrollLeft = at; const n = $('slots').querySelector(`[data-s="${slot}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+$('dresses').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (menuOn) return orderDish(k); if (isOn(slot, k) && slot !== 'extra') return; pick(slot, k); drawRobe(1); $('dresses').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
+$('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; slot = b.dataset.s; const at = $('slots').scrollLeft; menuOn ? drawMenu() : drawRobe(); $('slots').scrollLeft = at; const n = $('slots').querySelector(`[data-s="${slot}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
 $('people').onclick = e => { const b = e.target.closest('[data-who]'); if (b) { who = b.dataset.who; slot = 'look'; drawRobe(); $('robeSay').textContent = who === 'girl' ? 'What should I wear?' : 'You choose, Cheruthu. I trust you!'; } };
 $('shutRobe').onclick = closeRobe; $('robe').onclick = openRobe; $('hanger').onclick = () => robe ? closeRobe() : openRobe();
 
@@ -311,14 +355,14 @@ function meow() { if (!ac) return; const t = ac.currentTime, o = ac.createOscill
 function purr() { if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), l = ac.createOscillator(), a = ac.createGain(), m = ac.createGain(); o.type = 'triangle'; o.frequency.value = 95; l.frequency.value = 24; m.gain.value = .12; a.gain.value = .13; l.connect(m).connect(a.gain); o.connect(a).connect(vol); o.start(t); l.start(t); o.stop(t + 1.100); l.stop(t + 1.100); }
 const drop = () => { if (K.s === 'held') { K.x = x; K.y = 580; catState('down'); } };
 $('cat').onclick = () => { if (game || talk) { meow(); return; } if (K.s === 'sit' || K.s === 'follow') { catState('run'); meow(); say('Aww, kitty! Come here, come to me!'); feel('wave', 'smile', 1.500); } };
-$('pet').onclick = () => { K.pets++; if (K.pets % 3) { purr(); hearts(sx(x), sy(480), 8); say(K.pets % 3 === 1 ? 'Purrrr… so soft! Listen, the cat is purring.' : 'Okay, one more cuddle and then you walk, kitty.'); feel('phone', 'happy', 1.600); } else { meow(); drop(); say('Down you go! Come, walk with us.'); } };
+$('pet').onclick = () => { K.pets++; if (K.pets % 3) { purr(); hearts(sx(x), sy(480), 8); say(K.pets % 3 === 1 ? 'Purrrr… so soft! Listen, the cat is purring.' : 'Okay, one more cuddle and then you walk, kitty.'); feel('rest', 'happy', 1.600); } else { meow(); drop(); say('Down you go! Come, walk with us.'); } };
 function runCat(dt) {
   K.t += dt; const side = Math.sign(K.x - x) || 1; let want = 0;
   if (K.s === 'run') { const d = x + side * 74 - K.x; want = Math.sign(d) * Math.min(520, Math.abs(d) * 6 + 60 + Math.abs(vel)); if (Math.abs(K.x - x) < 90) { catState('leap'); K.dir = -side; } }
-  if (K.s === 'leap') { const t = Math.min(1, K.t / .5), e = smooth(t); K.x = lerp(K.fx, x + dir * 6, e); K.y = lerp(700, 560, e) - Math.sin(t * Math.PI) * 90; if (t >= 1) { catState('held'); hearts(sx(x), sy(470), 12); purr(); feel('phone', 'happy', 1.800); say(joined && K.pets ? 'Baba, look! The cat likes me more than you.' : 'Got you! Tap the cat to pet it.'); K.pets = 0; } }
+  if (K.s === 'leap') { const t = Math.min(1, K.t / .5), e = smooth(t); K.x = lerp(K.fx, x + dir * 6, e); K.y = lerp(700, 560, e) - Math.sin(t * Math.PI) * 90; if (t >= 1) { catState('held'); hearts(sx(x), sy(470), 12); purr(); feel('rest', 'happy', 1.800); say(joined && K.pets ? 'Baba, look! The cat likes me more than you.' : 'Got you! Tap the cat to pet it.'); K.pets = 0; } }
   if (K.s === 'down') { const t = Math.min(1, K.t / .45); K.x = lerp(K.fx, x - 95, t); K.y = lerp(K.fy, 700, t * t) - Math.sin(t * Math.PI) * 40; K.dir = -1; if (t >= 1) { K.y = 700; catState('follow'); } }
   if (K.s === 'held') { K.x = x; K.y = 580; K.v = 0; return; }
-  if (K.s === 'follow') { const d = clamp(x - 118, MIN - 60, MAX) - K.x; want = Math.abs(d) < 14 && Math.abs(vel) < 20 ? 0 : clamp(d * 5 + vel, -760, 760); }
+  if (K.s === 'follow') { const d = (cafe ? CAFEX - 292 : clamp(x - 118, MIN - 60, MAX)) - K.x; want = Math.abs(d) < 14 && Math.abs(vel) < 20 ? 0 : clamp(d * 5 + vel, -760, 760); }
   K.v += (want - K.v) * (1 - Math.exp(-dt * 10)); if (K.s === 'run' || K.s === 'follow') K.x += K.v * dt;
   const moving = K.s === 'leap' || K.s === 'down' || Math.abs(K.v) > 26; if (moving && Math.abs(K.v) > 26) K.dir = Math.sign(K.v); else if (K.s === 'follow') K.dir = 1;
   K.ph += Math.abs(K.v) * dt * .055; K.d += (K.dir - K.d) * (1 - Math.exp(-dt * 14));
@@ -356,6 +400,7 @@ function blowOut() {
 function gift() {
   if (opened) return showLetter();
   if (Math.abs(x - PLACES[AT.gift].x) > 260) return go(AT.gift);
+  const miss = ['sweet', 'cake'].find(k => !has(k)); if (miss) { say(miss === 'sweet' ? 'Wait, Cheruthu! First catch the sweets, then the gift.' : 'Wait, Cheruthu! First blow out your candles, then the gift.', B_); feelB('point', 'smile', 2); setTimeout(() => is('gift') && go(AT[miss]), 1900); return; }
   const b = $('box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); shakes++; puff(.15, .3, 500); ding(64 + shakes * 5);
   if (shakes === 1) { say('Something is moving inside! Baba, what is it?'); feel('shy', 'smile', 1.200); return; }
   if (shakes === 2) { say('I’m not telling! One more time!', B_); feelB('clap', 'smile', 1.500); return; }
@@ -365,35 +410,119 @@ function thwip() { webs.push({ t: .7, a: rnd(-.5, .5) }); puff(.18, .5, 3200); }
 function openBox() { opened = true; $('box').classList.add('open'); $('fin').hidden = false; lamps = Math.max(lamps, .01); label(); }
 function showLetter() { if (!$('letter').open) $('letter').showModal(); }
 $('close').onclick = () => $('letter').close();
-$('letter').addEventListener('close', () => { say('Tap the sky, Cheruthu. The fireworks are all yours tonight!', B_); feelB('up', 'smile', 4); song(); if (!still) for (let i = 0; i < 8; i++) setTimeout(() => rocket(rnd(.12, .88) * vw, rnd(.1, .4) * vh), i * 600); });
+$('letter').addEventListener('close', () => { song(); if (rich) say('Tap the sky, Cheruthu. The fireworks are all yours tonight!', B_); else giveMoney(); if (!still) for (let i = 0; i < 8; i++) setTimeout(() => rocket(rnd(.12, .88) * vw, rnd(.1, .4) * vh), i * 600); });
+
+/* the last gift: money that never ends, and a flight straight to Dubai */
+function giveMoney() {
+  rich = true; label(); marks(); $('cash').classList.add('ching'); feelB('clap', 'happy', 4); feel('cheer', 'happy', 4); jump(); jumpB(); ding(72, 76, 79, 84, 88, 91);
+  for (let i = 0; i < 4; i++) setTimeout(() => { notes(sx(PLACES[AT.gift].x), sy(560), 26); puff(.2, .25, 2400); }, i * 500);
+  say('Wait, there is more in the box! Dirhams, Cheruthu! They will never finish!', B_);
+  setTimeout(() => { if (is('gift') && !D) { say('And do you remember the giant gift box in Dubai? Now you can open it! Press “Fly to Dubai”!', B_); feelB('point', 'smile', 5); } }, 5200);
+}
+function flyDirect() { if (D || wipe) return; if (Math.abs(x - PLACES[AT.gift].x) > 320) return go(AT.gift); closeRobe(); drop(); tx = null; key = 0; drag = false; D = { t: 0, x0: x, b0: B.x, p: PLACES[AT.gift].x + 20 }; label(); puff(1.200, .3, 500); say('Look! Our flight came to pick us up!'); feel('wave', 'smile', 1.700); feelB('wave', 'smile', 1.700); jump(); }
+
+/* ---------- the beach cafe ---------- */
+const seatX = () => CAFEX - (joined ? 84 : 0), SLOT = [-60, 60, -172, 172];
+const LOCK = () => !!(cafe || D || wipe);
+function enterCafe() {
+  if (!shop || talk || A.on || LOCK()) return; closeRobe(); drop(); wake(); tx = null; key = 0; ding(67, 72, 79);
+  wipe = { t: 0, fn() { cafe = { down: false, dishes: [null, null, null, null], busy: 0, turn: 0 }; x = CAFEX - 330; cam = CAFEX; camV = 0; vel = 0; tx = seatX(); dir = 1; if (joined) { B.x = CAFEX + 340; B.v = 0; } if (K.s === 'follow') { K.x = CAFEX - 420; } $('cafeIn').hidden = $('cafeTable').hidden = false; label(); say('Unlimited money and an empty stomach. This is the best day!'); } };
+}
+function leaveCafe(i = AT.dubai) {
+  if (!cafe || wipe) return; closeRobe(); ding(72, 67);
+  wipe = { t: 0, fn() { $('cafeTable').querySelectorAll('.dish,.fly-food').forEach(n => n.remove()); cafe = null; low = 0; x = cam = HOME + 200; camV = vel = 0; dir = 1; tx = null; here = AT.dubai; if (joined) { B.x = x + 135; B.v = 0; } if (K.s === 'follow') K.x = x - 118; $('cafeIn').hidden = $('cafeTable').hidden = true; for (const n of ['hero', 'baba']) $(n).classList.remove('sit'); marks(); label(); say(feast ? 'My stomach is so full! Best café in Dubai.' : 'We’ll come back when I’m hungry!'); if (i !== AT.dubai) setTimeout(() => go(i), 700); } };
+}
+function openMenu() { if (!cafe || !cafe.down || robe || wipe) return; robe = menuOn = true; slot = CAFE.CATS.some(([k]) => k === cafe.cat) ? cafe.cat : 'drink'; $('robeSay').textContent = 'Order anything! The dirhams never finish.'; $('ui').style.visibility = 'hidden'; drawMenu(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
+const cafeSay = (t, w = C_) => { say(t, w); $('robeSay').textContent = t; };
+function orderDish(id) {
+  const d = CAFE.MENU.find(m => m.id === id), s = cafe.dishes.indexOf(null); cafe.cat = slot;
+  if (s < 0) return cafeSay('The table is full! Let’s eat something first.');
+  const n = document.createElement('button'); n.className = 'dish'; n.setAttribute('aria-label', 'Eat ' + d.name); n.style.cssText = `left:${SLOT[s] - 58}px;top:536px`; n.innerHTML = CAFE.draw(d); n.onclick = () => bite(s); $('cafeTable').append(n);
+  cafe.dishes[s] = { d, n, eaten: 0 }; ding(84, 88); puff(.08, .3, 2600); feel('clap', 'happy', 1.300); if (joined) feelB('clap', 'smile', 1.300); label(); drawMenu(); cafeSay(`${d.name}, please! Wow, that was fast. Tap it to eat!`);
+}
+function bite(s) {
+  const o = cafe && cafe.dishes[s]; if (!o || o.eaten >= 4 || cafe.busy > time) return; cafe.busy = time + .75; const hers = !joined || cafe.turn++ % 3 < 2, P = hers ? { x: seatX() + 13, y: 527 } : { x: CAFEX + 74, y: 548 }, act = hers ? feel : feelB, drink = o.d.cat === 'drink';
+  o.eaten++; act('eat', 'bite', .5); const m = document.createElement('div'); m.className = 'fly-food'; m.innerHTML = CAFE.draw(o.d).replace(/<g class="steam".*?<\/g>/, ''); $('cafeTable').append(m); const x0 = SLOT[s] + 24, y0 = 578, x1 = P.x - CAFEX, y1 = P.y;
+  const an = m.animate([0, .25, .5, .75, 1].map(u => ({ transform: `translate(${lerp(x0, x1, u)}px,${lerp(y0, y1, u) - Math.sin(u * Math.PI) * 34}px) scale(${lerp(1, .55, u)})` })), { duration: still ? 1 : 430, easing: 'ease-in-out' });
+  setTimeout(() => { o.n.innerHTML = CAFE.draw(o.d, 1 - o.eaten / 4); }, 60);
+  an.onfinish = () => { m.remove(); if (!cafe) return; act('eat', 'chew', .25); setTimeout(() => cafe && act('dine', 'chew', .9), 200); drink ? (puff(.18, .3, 700), note(330, ac ? ac.currentTime : 0, .15, .05)) : (puff(.05, .6, 3400), setTimeout(() => puff(.05, .5, 3000), 130)); if (!drink) confetti(sx(P.x), sy(P.y + 8), 5, 90);
+    if (o.eaten >= 4) { feast++; cafe.dishes[s] = null; o.n.classList.add('gone'); setTimeout(() => o.n.remove(), 420); hearts(sx(P.x), sy(430), 9); ding(76, 79, 84); cafeSay(o.d.yum); label(); if (joined && feast % 3 === 0) setTimeout(() => cafe && !cafe.dishes.some(Boolean) && cafeSay(['Eat, eat! Today nobody counts the calories.', 'Leave some for me, Cheruthu!', 'One more karak? The night is still young!'][feast / 3 % 3 | 0], B_), 3200); }
+  };
+}
+/* the giant present: locked all through the walk, opened together at the very end */
+const party = () => is('dubai') && rich && !feast && !cafe && !D && !A.on, homeX = () => HOME + (rich && !feast ? 120 : 0);
+function openShop() {
+  if (shop || hush || !rich || A.on || LOCK()) return; closeRobe(); hush = 1; tx = homeX(); key = 0; drag = false; label(); const b = $('bigBox'), X = HOME + 328; b.classList.remove('shake'); b.classList.add('wobble'); say('It’s moving! Three… two… one…'); feel('shy', 'happy', 1.600); feelB('clap', 'smile', 1.600);
+  [60, 62, 64, 65, 67, 69].forEach((n, i) => setTimeout(() => ding(n), i * 260));
+  setTimeout(() => { b.classList.remove('wobble'); $('dubai').dataset.shop = 'going'; puff(1.100, .5, 700); ding(72, 76, 79, 84, 88, 91); confetti(sx(X), sy(470), 130, 900); hearts(sx(X), sy(420), 16); setTimeout(() => confetti(sx(X), sy(330), 70, 700), 650); feel('cheer', 'happy', 3); feelB('cheer', 'happy', 3); jump(); jumpB(); say('A CAFÉ?! A whole café inside a gift box?!'); }, 1700);
+  setTimeout(() => { shop = true; hush = 0; $('dubai').dataset.shop = 'open'; label(); say('Karama Beach Café, just for you! Go in, sit down and eat anything you like.', B_); feelB('point', 'smile', 4); }, 4300);
+}
+const PEEK = [['A giant gift box! The tag says “open me last”. What can it be?'], ['It won’t open! I think I must get all my other gifts first.'], ['I shook it, and no sound at all! Okay, okay. I will wait.']], PEEKB = [['No peeking, Cheruthu! This one is for the very end.', 1], ['Not yet! First get all your other gifts.', 1], ['Baba, just one small hint? Please?']];
+$('bigBox').onclick = () => {
+  if (talk || A.on || hush || LOCK()) return; if (rich) return Math.abs(x - HOME) > 320 ? go(AT.dubai) : openShop();
+  const b = $('bigBox'), n = nTap.bigBox = (nTap.bigBox || 0) + 1, [t, baba] = (joined ? PEEKB : PEEK)[(n - 1) % 3]; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .3, 500); ding(60 + n % 3 * 4, 67); say(t, baba ? B_ : C_); baba ? feelB('point', 'smile', 2) : feel('shy', 'smile', 1.600);
+};
+$('cafeDoor').onclick = enterCafe; $('leave').onclick = () => leaveCafe(); $('order').onclick = openMenu;
 
 /* ---------- controls ---------- */
 addEventListener('pointerdown', wake, true);
 let drag = false;
 const aim = e => cam + (e.clientX - vw / 2) / S;
-$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (talk || robe) return; if (opened && is('gift') && e.clientY < vh * .5) { rocket(e.clientX, e.clientY); return; } drag = true; tx = clamp(aim(e), MIN, limit()); });
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (talk || robe || LOCK()) return; if (opened && is('gift') && e.clientY < vh * .5) { rocket(e.clientX, e.clientY); return; } drag = true; tx = clamp(aim(e), MIN, limit()); });
 addEventListener('pointermove', e => { if (drag) tx = clamp(aim(e), MIN, limit()); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { drag = false; key = 0; blowing = false; });
-for (const [id, d] of [['left', -1], ['right', 1]]) { $(id).addEventListener('pointerdown', () => { key = d; tx = null; }); $(id).addEventListener('click', e => { if (e.detail === 0) tx = clamp(x + d * 160, MIN, limit()); }); $(id).addEventListener('contextmenu', e => e.preventDefault()); }
-addEventListener('keydown', e => { if ($('letter').open || robe) { if (robe && e.key === 'Escape') closeRobe(); return; } const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { key = d; tx = null; e.preventDefault(); } });
+for (const [id, d] of [['left', -1], ['right', 1]]) { $(id).addEventListener('pointerdown', () => { if (LOCK()) return; key = d; tx = null; }); $(id).addEventListener('click', e => { if (e.detail === 0) tx = clamp(x + d * 160, MIN, limit()); }); $(id).addEventListener('contextmenu', e => e.preventDefault()); }
+addEventListener('keydown', e => { if ($('letter').open || robe) { if (robe && e.key === 'Escape') closeRobe(); return; } const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !LOCK()) { key = d; tx = null; e.preventDefault(); } });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') key = 0; blowing = false; });
 addEventListener('blur', () => { key = 0; blowing = false; });
-$('stage').addEventListener('wheel', e => { tx = clamp((tx ?? x) + (e.deltaY + e.deltaX) * 1.200, MIN, limit()); }, { passive: true });
+$('stage').addEventListener('wheel', e => { const wheel0 = tx; tx = clamp((tx ?? x) + (e.deltaY + e.deltaX) * 1.200, MIN, limit()); if (LOCK()) tx = wheel0; }, { passive: true });
 $('act').addEventListener('contextmenu', e => e.preventDefault());
 const blowStart = () => { if (is('cake') && out < 5) { drop(); blowing = true; tx = Math.abs(x - BLOW) > 30 ? BLOW : null; } };
 $('act').addEventListener('pointerdown', blowStart);
 $('act').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') blowStart(); });
-$('act').onclick = () => { wake(); if (talk) nextLine(); else if (is('dress') && !has('dress')) openRobe(); else if (is('sweet') && !has('sweet')) { if (!game) startGame(); } else if (is('cake') && out < 5) { /* held, not clicked */ } else if (is('gift')) gift(); else go(here + 1); };
+$('act').onclick = () => { wake(); if (D || wipe || A.on) return; if (cafe) { if (!cafe.down) return; const s = cafe.dishes.findIndex(Boolean); s < 0 ? openMenu() : bite(s); } else if (is('dubai') && rich && !feast) shop ? enterCafe() : openShop(); else if (is('gift') && rich) flyDirect(); else if (talk) nextLine(); else if (is('dress') && !has('dress')) openRobe(); else if (is('sweet') && !has('sweet')) { if (!game) startGame(); } else if (is('cake') && out < 5) { /* held, not clicked */ } else if (is('gift')) gift(); else go(here + 1); };
 $('map').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); };
 $('s1').onclick = e => { const b = e.target.closest('[data-b]'); if (b) pop(+b.dataset.b); };
 $('s2').onclick = e => { const b = e.target.closest('[data-w]'); if (b) wear(b.dataset.w); };
 $('box').onclick = gift;
-$('touch').onclick = () => { if (talk) return nextLine(); say(TAPS[tapN % TAPS.length]); const p = [['cheer', 'happy'], ['phone', ''], ['cheer', 'smile'], ['wave', 'smile'], ['shy', 'smile'], ['wave', 'happy'], ['shy', 'happy']][tapN++ % 7]; feel(p[0], p[1], 1.800); jump(); ding(76 + tapN % 5, 83); };
+const nTap = {};
+function toy(id, lines, fn) { $(id).onclick = () => { if (talk || A.on || LOCK()) return; const b = $(id), n = nTap[id] = (nTap[id] || 0) + 1, r = b.getBoundingClientRect(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); say(lines[(n - 1) % lines.length]); fn(r.left + r.width / 2, r.top + r.height * .3); }; }
+toy('camel', CAMEL, (px, py) => { feel('wave', 'smile', 1.800); hearts(px, py, 8); ding(55, 60, 64); });
+toy('radio', RADIO, (px, py) => { feel('cheer', 'happy', 1.800); jump(); confetti(px, py, 24, 320); ding(72, 76, 79, 76, 84, 79, 88); });
+$('touch').onclick = () => { if (talk) return nextLine(); say(TAPS[tapN % TAPS.length]); const p = [['cheer', 'happy'], ['rest', 'happy'], ['cheer', 'smile'], ['wave', 'smile'], ['shy', 'smile'], ['wave', 'happy'], ['shy', 'happy']][tapN++ % 7]; feel(p[0], p[1], 1.800); jump(); ding(76 + tapN % 5, 83); };
 $('tapBaba').onclick = () => { if (talk) return nextLine(); if (!joined) return; if (bfit.face === 'mask') { say('Thwip! Thwip! Did you see that web?', B_); feelB('up', '', 1.500); jumpB(); thwip(); return; } say(BABA_TAPS[B.n % BABA_TAPS.length], B_); const p = [['wave', 'smile'], ['rest', 'happy'], ['cheer', 'happy'], ['clap', 'smile'], ['point', 'smile']][B.n++ % 5]; feelB(p[0], p[1], 2); jumpB(); ding(64 + B.n % 5, 71); };
 $('snd').onclick = () => { on = !on; $('snd').setAttribute('aria-pressed', on); if (vol) vol.gain.value = on ? .5 : 0; };
 
 /* ---------- main loop ---------- */
-let last = 0;
+let last = 0, seen = -9, eyeX = 0, eyeY = 0;
+addEventListener('pointermove', e => { seen = time; eyeX = e.clientX; eyeY = e.clientY; }); addEventListener('pointerdown', e => { seen = time; eyeX = e.clientX; eyeY = e.clientY; });
+// they look at the finger or mouse for a moment, and take on the light of the evening
+const gaze = (wx, wy) => time - seen < 1.600 ? [(eyeX - sx(wx)) / (260 * S), (eyeY - sy(wy)) / (260 * S)] : null;
+const light = () => tod <= 1 ? [1, lerp(1, .93, tod), lerp(1, .9, tod)] : [lerp(1, .84, tod - 1), lerp(.93, .84, tod - 1), lerp(.9, 1, tod - 1)];
+function runPlane(dt) {
+  const was = A.on, right = dir > 0; let hum = true;
+  if (D) { // it lands beside the gift, picks them up and flies off to the left
+    D.t += dt; const a = clamp(D.t / 1.700, 0, 1), u = clamp((D.t - 2.700) / 2.200, 0, 1), e = 1 - (1 - a) ** 3; A.on = D.t > 1.900; A.x = D.p + 1100 * (1 - e) - 1500 * u * u * u; A.alt = 330 * (1 - smooth(a)) + 430 * u * u; A.tilt = (1 - a) * -7 + smooth(u * 2) * 13; A.face = -1; hum = false;
+    if (A.on) { x = A.x; vel = 0; B.x = A.x; B.v = 0; } if (A.on && !was) { jump(); jumpB(); ding(60, 67, 72); say('Seat belts on! Bye bye, Kerala. We’ll be back soon!', B_); }
+    if (u > .86 && !wipe) wipe = { t: 0, fn() { D = null; x = cam = SEA1 - 520; camV = vel = 0; dir = -1; tx = homeX(); A.mid = true; B.x = x; here = AT.college; marks(); label(); say('Good morning, Dubai! We slept the whole way.'); } };
+  } else {
+    A.on = !cafe && x > BOARD && x < LAND; A.x = clamp(x, BOARD, LAND);
+    if (A.on && !was) { drag = false; A.mid = false; jump(); puff(.9, .4, 600); ding(60, 67, 72); say(right ? FLY[0] : FLYBACK); }
+    if (!A.on && was) { puff(.3, .4, 500); jump(); confetti(sx(x), sy(520), 40, 420); ding(72, 76, 79); $('catBox').style.visibility = ''; }
+    if (A.on !== was) label();
+    if (A.on && right && !A.mid && x > (BOARD + LAND) / 2 - 150) { A.mid = true; say(FLY[1]); }
+    const e = u => smooth(u / 520), at = u => 150 * Math.min(e(u - BOARD), e(LAND - u)); A.alt = A.on ? at(x) + (still ? 0 : Math.sin(time * 2.200) * 7 * at(x) / 150) : 0; A.tilt = A.on ? -Math.atan((at(x + 20) - at(x - 20)) / 40) * 40 : 0;
+    A.face += ((A.on ? dir : x < BOARD ? 1 : x > LAND ? -1 : dir) - A.face) * ease(dt, A.on ? 10 : 6);
+  }
+  A.seat += ((A.on ? 1 : 0) - A.seat) * ease(dt, 9); if (A.seat < .002) A.seat = 0;
+  if (A.on) { if (joined && !D) { B.x = x; B.v = 0; } if (K.s === 'run' || K.s === 'leap' || K.s === 'down') { K.y = 700; catState('follow'); } if (K.s === 'follow') { K.x = x; K.v = 0; $('catBox').style.visibility = 'hidden'; } }
+  AP.cat.style.display = A.on && K.s === 'follow' ? '' : 'none'; AP.shade.style.display = A.alt > 4 ? 'none' : ''; AP.gear.style.display = A.alt > 40 ? 'none' : '';
+  for (const n of ['hero', 'baba']) $(n).classList.toggle('fly', A.seat > .5);
+  const f = Math.abs(A.face) < .08 ? .08 : A.face, off = Math.abs(A.x - cam) > viewW / 2 + 330, tf = `translate3d(${A.x.toFixed(2)}px,${(700 - A.alt).toFixed(2)}px,0) rotate(${A.tilt.toFixed(2)}deg)`;
+  AP.name.setAttribute('transform', f < 0 ? 'translate(-254 0) scale(-1 1)' : ''); for (const n of ['plane', 'planeBack']) { $(n).hidden = off || !!cafe; poke($(n), tf); $(n).firstElementChild.style.transform = `scaleX(${f.toFixed(3)})`; }
+}
+// where somebody is: walking on the path, sitting in the plane (s = place in the cabin), or at the cafe table
+function stand(el, px, py, s, k, down) { const q = A.seat, a = A.tilt * Math.PI / 180, hx = A.face * s, hy = 8, X = A.x + hx * Math.cos(a) - hy * Math.sin(a), Y = 700 - A.alt + hx * Math.sin(a) + hy * Math.cos(a); el.classList.toggle('sit', low > .02); poke(el, `translate3d(${lerp(px, X, q).toFixed(2)}px,${(lerp(py, Y, q) + down * low).toFixed(2)}px,0) rotate(${(A.tilt * q).toFixed(2)}deg) scale(${lerp(1, k, q).toFixed(3)})`); }
 const ease = (dt, k) => 1 - Math.exp(-dt * k);
 const poke = (el, tf) => { el.style.transform = tf; };
 const ST = [...document.querySelectorAll('.st')];
@@ -403,59 +532,62 @@ function runBaba(dt) {
   let want = 0;
   if (joined) {
     const near = Math.abs(PLACES[here].x + PLACES[here].off * .5 - x) < 330, p = PLACES[here];
-    const spot = robe && Math.abs(vel) < 60 ? x + (is('dress') ? -140 : 125) : near && (game || Math.abs(vel) < 140) && { dress: p.x - 140, baba: p.x + 80, sweet: p.x + Math.min(viewW / 2 - 90, 300), cake: p.x + 165, gift: p.x + 165 }[p.id];
+    const spot = cafe ? CAFEX + 84 : party() && Math.abs(vel) < 140 && Math.abs(x - homeX()) < 200 ? x - 112 : robe && Math.abs(vel) < 60 ? x + (is('dress') ? -140 : 125) : near && (game || Math.abs(vel) < 140) && { college: p.x + 130, dress: p.x - 140, baba: p.x + 80, sweet: p.x + Math.min(viewW / 2 - 90, 300), cake: p.x + 165, gift: p.x + 165 }[p.id];
     const goal = spot || Math.min(x + 135, MAX + 165), d = goal - B.x;
-    want = Math.abs(d) < 4 && Math.abs(vel) < 20 ? 0 : clamp(d * 4.500 + (spot ? 0 : vel), -820, 820);
+    want = Math.abs(d) < 4 && Math.abs(vel) < 20 ? 0 : clamp(d * 4.500 + (spot ? 0 : vel), -820, 820); if (cafe) want = clamp(want, -300, 300); if (A.on) want = 0;
   }
   B.v += (want - B.v) * ease(dt, 8); B.x += B.v * dt; if (joined && Math.abs(B.x - x) > 1500) B.x = x + 400;
-  const sp = Math.abs(B.v); if (sp > 45) B.dir = Math.sign(B.v); else B.dir = x < B.x ? -1 : 1;
+  const sp = Math.abs(B.v); if (sp > 45) B.dir = Math.sign(B.v); else B.dir = x < B.x ? -1 : 1; if (A.on) B.dir = A.face < 0 ? -1 : 1;
   B.ph += sp * dt * .029; hopStep(B, dt); if (B.t > 0 && (B.t -= dt) <= 0) { B.pose = 'rest'; B.mood = ''; }
   const talking = speaker === B_ && talkT > 0;
-  baba.draw(dt, time + 1.300, { speed: B.v, ph: B.ph, pose: B.t > 0 ? B.pose : 'rest', mood: B.t > 0 ? B.mood : (talking && time * 5 % 2 < 1) ? 'smile' : '', dir: B.dir, hop: B.hop, talk: talking });
-  poke($('baba'), `translate3d(${B.x.toFixed(2)}px,694px,0)`);
+  baba.draw(dt, time + 1.300, { speed: A.on ? 0 : B.v, ph: B.ph, pose: A.on ? 'rest' : B.t > 0 ? B.pose : low > .4 ? 'dine' : 'rest', mood: B.t > 0 ? B.mood : A.on ? 'smile' : '', dir: B.dir, hop: B.hop, talk: talking, look: gaze(B.x, 420), tint: cafe ? [1, .985, .95] : light(), hide: $('baba').style.visibility === 'hidden' || Math.abs(B.x - cam) > viewW / 2 + 250 });
+  stand($('baba'), B.x, 694, -2, .48, 88);
 }
 function frame(ms) {
   const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; time += dt; talkT -= dt;
   slow = dt > .03 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && sharp > 1) { sharp = 1; slow = 0; resize(); }
   // speed eases in and out instead of switching on and off
-  const far = tx !== null && !drag && Math.abs(tx - x) > 900, top = game ? 470 : far ? 640 : 330; let want = 0;
+  if (A.on && !drag && !key && (tx === null || (tx > BOARD - 60 && tx < LAND + 60))) tx = dir > 0 ? PLACES[AT.college].off : homeX(); // never stop above the sea
+  if (D) { tx = null; key = 0; } if (cafe && !cafe.down && tx === null) { cafe.down = true; vel = 0; label(); say('Now, the menu please! One of everything!'); }
+  const far = tx !== null && !drag && Math.abs(tx - x) > 900, top = game ? 470 : A.on ? (tx !== null && Math.abs(tx - x) > 3800 ? 900 : 520) : cafe ? 300 : far ? 640 : 330; let want = 0;
   if (robe && Math.abs(x - 2000) < 5) tx = null;
   if (key && !talk && !robe) want = key * top; else if (tx !== null) { const d = tx - x; want = clamp(d * 5.500, -top, top); if (Math.abs(d) < 3) { tx = null; want = 0; } }
-  vel += (want - vel) * ease(dt, game ? 14 : 9); if (!want && Math.abs(vel) < 4) vel = 0;
-  x += vel * dt; const w = Math.min(viewW / 2 - 50, 340), lo = game ? SWEET - w : MIN, hi = game ? SWEET + w : limit(); if (x < lo || x > hi) { x = clamp(x, lo, hi); vel = 0; }
-  if (Math.abs(vel) > 30) dir = Math.sign(vel); else if (!key && here >= AT.baba && tx === null && !game) dir = 1;
+  vel += (want - vel) * ease(dt, game ? 13 : 6.500); if (!want && Math.abs(vel) < 4) vel = 0;
+  x += vel * dt; const w = Math.min(viewW / 2 - 50, 340), lo = game ? SWEET - w : cafe ? CAFEX - 400 : MIN, hi = game ? SWEET + w : limit(); low += ((cafe && cafe.down ? 1 : 0) - low) * ease(dt, 7); if (!D && x < lo || !D && x > hi) if (x < lo || x > hi) { x = clamp(x, lo, hi); vel = 0; }
+  if (Math.abs(vel) > 30) dir = Math.sign(vel); else if (!key && (here >= AT.baba || cafe) && tx === null && !game && !A.on) dir = 1; if (D && A.on) dir = -1;
   phase += Math.abs(vel) * dt * .031;
   if (!joined && !talk && x > MEETX - 6) { here = AT.baba; meet(); }
   const H = { hop, hv }; hopStep(H, dt); hop = H.hop; hv = H.hv;
-  if (moodT > 0 && (moodT -= dt) <= 0) { mood = ''; pose = 'phone'; }
+  if (moodT > 0 && (moodT -= dt) <= 0) { mood = ''; pose = 'rest'; }
   let near = 0; PLACES.forEach((p, i) => { if (Math.abs(p.x + p.off * .5 - x) < 300) near = i + 1; });
-  if (near && near - 1 !== here) enter(near - 1); if (game) runGame(dt);
+  if (near && near - 1 !== here && !D && !cafe) enter(near - 1); if (game) runGame(dt);
   if (blowing && Math.abs(vel) < 30) { wind += dt; $('act').style.setProperty('--p', wind / .55 * 100 + '%'); if (wind > .55) { wind = 0; blowOut(); } } else wind = 0;
   if (!blowing) $('act').style.setProperty('--p', '0%');
-  const p = PLACES[here], pull = game ? 1 : smooth((330 - Math.abs(p.x + p.off * .5 - x)) / 200), ahead = clamp(vel / 330, -1, 1) * Math.min(60, viewW * .1) + (joined ? 60 : 0), goal = robe && joined ? (x + B.x) / 2 : lerp(x + ahead, p.x, pull);
-  const om = far ? 9 : 6; camV += ((goal - cam) * om * om - 2 * om * camV) * dt; cam += camV * dt; // critically damped camera
+  const p = PLACES[here], pull = game ? 1 : smooth((330 - Math.abs(p.x + p.off * .5 - x)) / 200), ahead = clamp(vel / 330, -1, 1) * Math.min(60, viewW * .1) + (joined ? 60 * (1 - A.seat) : 0), goal = D ? D.p : cafe ? CAFEX : robe && joined ? (x + B.x) / 2 : party() ? lerp(x + ahead, HOME + Math.max(170, 480 - viewW / 2), smooth((380 - Math.abs(x - homeX())) / 220)) : lerp(x + ahead, p.x, pull);
+  const om = far ? 9 : 6; camV += ((goal + vel * 1.8 / om * A.seat - cam) * om * om - 2 * om * camV) * dt; cam += camV * dt; // critically damped camera
+  inDubai = smooth((-2100 - cam) / 800); inKerala = smooth((cam + 2050) / 750);
   tod = cam < 3000 ? 0 : cam < 3700 ? (cam - 3000) / 700 : cam < 4500 ? 1 + (cam - 3700) / 800 : 2;
   if (Math.abs(lift - liftTo) > .2) { lift += (liftTo - lift) * ease(dt, 8); setY(); } else if (lift !== liftTo) { lift = liftTo; setY(); }
   if (lamps > 0) lamps += dt;
-  poke($('world'), `translate3d(${(-cam).toFixed(2)}px,0,0)`); poke($('hero'), `translate3d(${x.toFixed(2)}px,700px,0)`);
-  ST.forEach((e, i) => { const hide = Math.abs(PLACES[i].x - cam) > viewW / 2 + 280; if (e.hidden !== hide) e.hidden = hide; });
+  poke($('world'), `translate3d(${(-cam).toFixed(2)}px,0,0)`); runPlane(dt); for (const n of ['cafeIn', 'cafeTable']) if (cafe) poke($(n), `translate3d(${CAFEX}px,0,0)`); stand($('hero'), x, 700, 82, .56, 60);
+  ST.forEach((e, i) => { const hide = Math.abs(PLACES[i].x - cam) > viewW / 2 + (PLACES[i].pad || 280); if (e.hidden !== hide) e.hidden = hide; });
   const talking = speaker === C_ && talkT > 0;
-  const act = game ? 'basket' : K.s === 'held' ? 'cat' : blowing ? 'blow' : moodT > 0 ? pose : 'phone';
-  girl.draw(dt, time, { speed: vel, ph: phase, pose: act, mood: blowing ? 'blow' : mood || (game || (talking && time * 5 % 2 < 1) ? 'smile' : ''), dir, hop, talk: talking });
+  const act = game ? 'basket' : K.s === 'held' ? 'cat' : blowing ? 'blow' : A.on ? 'rest' : moodT > 0 ? pose : low > .4 ? 'dine' : 'rest';
+  girl.draw(dt, time, { speed: A.on ? 0 : vel, ph: phase, pose: act, mood: blowing ? 'blow' : mood || (game || A.on ? 'smile' : ''), dir, hop, talk: talking, look: gaze(x, 440 - A.alt), tint: cafe ? [1, .985, .95] : light() });
   runBaba(dt); runCat(dt); scene(); drawFx(dt); music(); requestAnimationFrame(frame);
 }
 function start(d) {
   resize();
-  const old = d && d.v === 3 && d.fit; if (old && CLOSET.top[d.fit.top]) { fit = d.fit; bfit = d.bfit; girl.dress(fit); baba.dress(bfit); rope(); }
+  const old = d && d.v === 4 && d.fit; if (old && CLOSET.top[d.fit.top]) { fit = d.fit; bfit = d.bfit; girl.dress(fit); baba.dress(bfit); rope(); }
   $('baba').style.visibility = 'hidden';
-  if (d && typeof d.x === 'number' && d.v === 3) {
-    x = cam = d.x; joined = !!d.joined; popped = d.popped || []; done = d.done || []; out = d.out || 0; popped.forEach(hidePop);
+  if (d && typeof d.x === 'number' && d.v === 4) {
+    x = cam = d.x; joined = !!d.joined; rich = !!d.rich; shop = !!d.shop; if (shop) $('dubai').dataset.shop = 'open'; feast = d.feast || 0; popped = d.popped || []; done = d.done || []; out = d.out || 0; popped.forEach(hidePop);
     for (let i = 0; i < out; i++) $('fl' + i).classList.add('out'); if (d.opened) openBox(); if (joined) { reveal(true); babaIcon(); B.x = x + 135; } $('hanger').hidden = !joined && x < 1700; if (d.cat) { K.x = x - 118; catState('follow'); }
     PLACES.forEach((p, i) => { if (Math.abs(p.x - x) < 350) here = i; }); if (here) enter(here);
   }
   marks(); label(); requestAnimationFrame(frame);
 }
 addEventListener('resize', resize);
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: 3, x, popped, done, out, opened, joined, fit, bfit, cat: K.s !== 'sit' }));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: 4, x: cafe ? HOME : D ? D.x0 : x, rich, shop, feast, popped, done, out, opened, joined, fit, bfit, cat: K.s !== 'sit' }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
