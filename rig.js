@@ -1,3 +1,4 @@
+/* The drawings get volume here too: a soft height map of every layer catches the light, and each layer drops a shadow on the ones below. */
 /* Brings the characters to life. Every layer from people.js becomes a soft mesh that is bent a little each frame:
    legs plant their feet on the ground, arms bend as curves, hair and cloth follow with their own weight. */
 PEOPLE.person = (() => {
@@ -22,14 +23,20 @@ PEOPLE.person = (() => {
     canvas.style.cssText = `position:absolute;left:${(BOX[0] - 165) * SC}px;top:${(BOX[1] - GROUND) * SC}px;width:${BOX[2] * SC}px;height:${BOX[3] * SC}px;pointer-events:none`;
     shade.style.cssText = `position:absolute;left:${-88 * SC}px;top:${-12 * SC}px;width:${176 * SC}px;height:${24 * SC}px;border-radius:50%;background:radial-gradient(closest-side,#4a1230 0,#4a1230aa 45%,#4a123000 100%);opacity:.42;pointer-events:none`;
     const faceC = document.createElement('canvas'), fc = faceC.getContext('2d'), FQ = 3; faceC.width = PEOPLE.FBOX[2] * FQ; faceC.height = PEOPLE.FBOX[3] * FQ;
-    let prog, loc, vbo, ibo, faceTex, cache = new Map(), body = null, wanted = '', texScale = 2.200, px = 0;
+    let prog, loc, vbo, ibo, faceTex, flat, deep = false, cache = new Map(), body = null, wanted = '', texScale = 2.200, px = 0;
     function init() {
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec4 a;uniform vec4 b;uniform float m;varying vec2 u;void main(){u=a.zw;vec2 p=vec2(165.+(a.x-165.)*m,a.y);p=(p-b.xy)/b.zw*2.-1.;gl_Position=vec4(p.x,-p.y,0.,1.);}')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;uniform vec3 c;varying vec2 u;void main(){vec4 q=texture2D(t,u);gl_FragColor=vec4(q.rgb*c,q.a);}')); gl.linkProgram(prog); gl.useProgram(prog);
-      loc = { a: gl.getAttribLocation(prog, 'a'), b: gl.getUniformLocation(prog, 'b'), m: gl.getUniformLocation(prog, 'm'), c: gl.getUniformLocation(prog, 'c') };
+      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec4 a;uniform vec4 b;uniform float m;uniform vec2 d;varying vec2 u;void main(){u=a.zw;vec2 p=vec2(165.+(a.x-165.)*m,a.y)+d;p=(p-b.xy)/b.zw*2.-1.;gl_Position=vec4(p.x,-p.y,0.,1.);}')); deep = !!gl.getExtension('OES_standard_derivatives'); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, deep ? `#extension GL_OES_standard_derivatives : enable
+precision highp float;uniform sampler2D t,h;uniform vec3 c;uniform vec2 z;uniform float k,o;varying vec2 u;
+float H(vec2 p){vec2 q=p*z-.5,f=fract(q),i=q-f,f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,p0=(i-.5+w1/a)/z,p1=(i+1.5+w3/b)/z;return a.y*(a.x*texture2D(h,p0).a+b.x*texture2D(h,vec2(p1.x,p0.y)).a)+b.y*(a.x*texture2D(h,vec2(p0.x,p1.y)).a+b.x*texture2D(h,p1).a);}
+void main(){if(o>0.){float a=smoothstep(.12,.95,H(u))*o;gl_FragColor=vec4(vec3(.22,.05,.15)*a,a);return;}vec4 q=texture2D(t,u);if(k<=0.){gl_FragColor=vec4(q.rgb*c,q.a);return;}
+float e=H(u);vec2 g=vec2(dFdx(e),dFdy(e))*k;vec3 n=normalize(vec3(-g,1.));float d=dot(n,vec3(.457,.567,.686)),s=smoothstep(-.12,.66,d);vec3 r=q.rgb*c;r=mix(r*vec3(.60,.45,.60),r,s)*(1.+.26*max(0.,d-.686));r+=q.a*(vec3(1.,.95,.86)*pow(max(dot(n,vec3(.36,.50,.787)),0.),26.)*.13*c+vec3(.55,.75,1.)*pow(1.-max(n.z,0.),2.5)*.22*step(g.x,9.)*max(0.,-n.x*.8+n.y*.3)*c);gl_FragColor=vec4(min(r,vec3(q.a)),q.a);}` : 'precision mediump float;uniform sampler2D t;uniform vec3 c;varying vec2 u;void main(){vec4 q=texture2D(t,u);gl_FragColor=vec4(q.rgb*c,q.a);}')); gl.linkProgram(prog); gl.useProgram(prog);
+      loc = { a: gl.getAttribLocation(prog, 'a'), b: gl.getUniformLocation(prog, 'b'), m: gl.getUniformLocation(prog, 'm'), c: gl.getUniformLocation(prog, 'c'), d: gl.getUniformLocation(prog, 'd'), z: gl.getUniformLocation(prog, 'z'), k: gl.getUniformLocation(prog, 'k'), o: gl.getUniformLocation(prog, 'o') }; if (deep) { gl.uniform1i(gl.getUniformLocation(prog, 't'), 0); gl.uniform1i(gl.getUniformLocation(prog, 'h'), 1); }
       vbo = gl.createBuffer(); ibo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.enableVertexAttribArray(loc.a); gl.vertexAttribPointer(loc.a, 4, gl.FLOAT, false, 0, 0); gl.uniform4f(loc.b, ...BOX); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.clearColor(0, 0, 0, 0); faceTex = texture(faceC);
     }
     function texture(src) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
+    // a tiny, very soft copy of a layer: high in the middle, low at the edges
+    function puffy(img, box) { let c = img, w = img.width, h = img.height; const cell = clamp(Math.min(box[2], box[3]) / 8, 2.6, 15), nx = Math.max(3, Math.round(box[2] / cell)), ny = Math.max(3, Math.round(box[3] / cell)); while (w > nx * 2 || h > ny * 2) { w = Math.max(nx, w >> 1); h = Math.max(ny, h >> 1); const v = document.createElement('canvas'); v.width = w; v.height = h; v.getContext('2d').drawImage(c, 0, 0, w, h); c = v; } const v = document.createElement('canvas'); v.width = nx; v.height = ny; v.getContext('2d').drawImage(c, 0, 0, nx, ny); return { tex: texture(v), nx, ny, cell }; }
     const picture = (svg, box, defs) => new Promise((ok, no) => { const i = new Image(), w = Math.ceil(box[2] * texScale), h = Math.ceil(box[3] * texScale); i.width = w; i.height = h; i.onload = () => { const v = document.createElement('canvas'); v.width = w; v.height = h; v.getContext('2d').drawImage(i, 0, 0, w, h); ok(v); }; i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${w}" height="${h}"><defs>${defs}</defs>${svg}</svg>`); });
     const GRID = { strand: [6, 22], armN: [6, 26], armF: [6, 26], legN: [6, 30], legF: [6, 30], skirt: [18, 14], torso: [8, 14], head: [10, 12], hip: [4, 4], neck: [2, 6], wings: [6, 4] };
     function mesh(l) {
@@ -46,8 +53,8 @@ PEOPLE.person = (() => {
     function prep(fit) { // paints an outfit in the background so that changing is instant
       const key = JSON.stringify(fit); if (cache.has(key)) return cache.get(key);
       const o = PEOPLE.layers(who, fit), job = { key, list: o.list, edge: o.edge, ready: false };
-      job.wait = Promise.all(o.list.map(async l => { if (l.live) return; [l.img, l.img2] = await Promise.all([picture(l.svg, l.box, o.defs), l.open ? picture(l.open, l.box, o.defs) : null]); })).then(() => { for (const l of o.list) { mesh(l); if (!l.live) l.tex = texture(l.img); if (l.img2) l.tex2 = texture(l.img2); l.img = l.img2 = l.svg = null; } job.ready = true; if (wanted === key) wear(job); });
-      cache.set(key, job); if (cache.size > 5) for (const [k, j] of cache) if (k !== key && k !== wanted && j !== body && j.ready) { j.list.forEach(l => { if (l.tex) gl.deleteTexture(l.tex); if (l.tex2) gl.deleteTexture(l.tex2); }); cache.delete(k); break; }
+      job.wait = Promise.all(o.list.map(async l => { if (l.live) return; [l.img, l.img2] = await Promise.all([picture(l.svg, l.box, o.defs), l.open ? picture(l.open, l.box, o.defs) : null]); })).then(() => { for (const l of o.list) { mesh(l); if (!l.live) l.tex = texture(l.img); if (deep && l.img) { l.soft = puffy(l.img, l.box); if (l.img2) l.soft2 = puffy(l.img2, l.box); } if (l.img2) l.tex2 = texture(l.img2); l.img = l.img2 = l.svg = null; } job.ready = true; if (wanted === key) wear(job); });
+      cache.set(key, job); if (cache.size > 5) for (const [k, j] of cache) if (k !== key && k !== wanted && j !== body && j.ready) { j.list.forEach(l => { if (l.tex) gl.deleteTexture(l.tex); if (l.tex2) gl.deleteTexture(l.tex2); for (const s of [l.soft, l.soft2]) if (s) gl.deleteTexture(s.tex); }); cache.delete(k); break; }
       return job;
     }
     function wear(job) { const old = body; body = job; if (old) for (const l of job.list) { const o = old.list.find(q => q.id === l.id && q.kind === l.kind); if (o && o.cells) l.cells = o.cells; } if (!canvas.isConnected) { el.innerHTML = ''; el.append(shade, canvas); } }
@@ -160,7 +167,10 @@ PEOPLE.person = (() => {
           }
           O[k * 4] = Q[0]; O[k * 4 + 1] = Q[1];
         }
-        gl.uniform3f(loc.c, tr * far, tg * far * (far < 1 ? .98 : 1), tb * far * (far < 1 ? 1.040 : 1)); gl.bindTexture(gl.TEXTURE_2D, l.live ? faceTex : l.tex2 && arms[side].open && aw < .5 ? l.tex2 : l.tex); gl.bufferData(gl.ARRAY_BUFFER, O, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l.idx, gl.DYNAMIC_DRAW); gl.drawElements(gl.TRIANGLES, l.idx.length, gl.UNSIGNED_SHORT, 0);
+        const two = l.tex2 && arms[side].open && aw < .5, soft = two ? l.soft2 : l.soft; gl.bufferData(gl.ARRAY_BUFFER, O, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l.idx, gl.DYNAMIC_DRAW);
+        if (deep) { gl.uniform1f(loc.k, 0); if (soft) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, soft.tex); gl.activeTexture(gl.TEXTURE0); gl.uniform2f(loc.z, soft.nx, soft.ny); // first its shadow, only on what is already painted
+          gl.uniform1f(loc.o, .42); gl.uniform2f(loc.d, -4, 8); gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.drawElements(gl.TRIANGLES, l.idx.length, gl.UNSIGNED_SHORT, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2f(loc.d, 0, 0); gl.uniform1f(loc.k, px * soft.cell * 2.5); } gl.uniform1f(loc.o, 0); }
+        gl.uniform3f(loc.c, tr * far, tg * far * (far < 1 ? .98 : 1), tb * far * (far < 1 ? 1.040 : 1)); gl.bindTexture(gl.TEXTURE_2D, l.live ? faceTex : two ? l.tex2 : l.tex); gl.drawElements(gl.TRIANGLES, l.idx.length, gl.UNSIGNED_SHORT, 0);
       }
     }
     return { dress, draw, prep(f) { if (gl) prep(f); }, twirl(fn) { if (swap) swap(); if (still) return fn(); spin = 1; swap = fn; } };

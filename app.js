@@ -58,9 +58,9 @@ const PLACES = [
   { id: 'gift', name: 'Gift', x: 5800, off: -160, who: B_, say: 'This one is from me, Cheruthu. Open it!', act: 'Open the gift' }
 ];
 const AT = {}; PLACES.forEach((p, i) => AT[p.id] = i);
-const SWEET = 3800, BLOW = PLACES[AT.cake].x - 150, MEETX = 2820, MAX = 5960, HOME = PLACES[0].x, MIN = HOME - 330;
+const SWEET = 3800, BLOW = PLACES[AT.cake].x - 150, MEETX = 2820, MAX = 5960, HOME = PLACES[0].x, MIN = HOME - 640;
 // the plane waits at BOARD and lands at LAND; the sea lies between SEA0 and SEA1
-const BOARD = HOME + 980, LAND = -900, SEA0 = HOME + 1330, SEA1 = -1290, CAFEX = HOME - 4000;
+const BOARD = HOME + 980, LAND = -900, SEA0 = HOME + 1330, SEA1 = -1290, CAFEX = HOME - 4000, JOYX = HOME - 8000;
 
 /* ---------- pictures ---------- */
 const ICON = [
@@ -125,6 +125,7 @@ let joined = false, talk = null, speaker = C_, talkT = 0;
 const B = { x: 2980, v: 0, ph: 0, dir: -1, pose: 'rest', mood: '', t: 0, hop: 0, hv: 0, n: 0 };
 const K = { s: 'sit', x: 1500, y: 700, v: 0, ph: 0, dir: 1, t: 0, fx: 0, fy: 0, pets: 0, d: 1 };
 const A = { on: false, alt: 0, tilt: 0, face: 1, mid: false, seat: 0, x: BOARD }; // the plane
+let V3 = null, kin = null, joy = false, toys = 0, want = ''; // V3: the 3D world. joy: the second giant present is open. kin: set while they are in the Kinder Joy shop. toys: how many eggs were opened there
 let D = null, wipe = null, cafe = null, low = 0, rich = false, shop = false, feast = 0, hush = 0; // D: the flight straight from the gift. shop: the giant present in Dubai is open and the cafe is out. cafe: set while they are inside
 const AP = { svg: $('plane').firstElementChild }; $('plane').querySelectorAll('[data-f]').forEach(n => AP[n.dataset.f] = n);
 let game = null, left = 10;
@@ -148,10 +149,12 @@ function label() {
   else if (is('sweet')) t = game ? `${10 - left} of 10` : has('sweet') ? 'Next place' : t;
   else if (is('cake') && out >= 5) t = 'Next place';
   else if (is('gift') && opened) t = rich ? 'Fly to Dubai' : 'Read the letter';
-  else if (is('dubai') && rich && !feast) t = shop ? 'Enter the café' : hush ? 'Wow…' : 'Open the big gift';
+  else if (is('dubai') && side() === 'cafe') t = shop ? 'Enter the café' : hush ? 'Wow…' : 'Open the pink gift';
+  else if (is('dubai') && side()) t = joy ? 'Enter Kinder Joy' : hush ? 'Wow…' : 'Open the other gift';
   if (D || A.on) t = 'Flying…'; if (cafe) t = !cafe.down ? 'Sit down' : cafe.dishes.some(Boolean) ? 'Take a bite' : 'See the menu';
-  for (const [i, v] of [['left', !cafe], ['right', !cafe], ['leave', !!cafe], ['order', !!cafe]]) $(i).hidden = !v;
-  $('cash').hidden = !rich; $('cash').textContent = '∞ dirhams'; $('knock').textContent = shop ? 'Tap to go in' : rich ? 'Open me!' : 'What is this?'; $('knock').style.visibility = hush ? 'hidden' : '';
+  document.body.classList.toggle('eggs', !!kin); if (kin) t = kin.label(); const room = !!(cafe || kin); $('order').textContent = kin ? 'Toys' : 'Menu';
+  for (const [i, v] of [['left', !room], ['right', !room], ['leave', room], ['order', room]]) $(i).hidden = !v;
+  $('cash').hidden = !rich; $('cash').textContent = '∞ dirhams'; $('knock').textContent = shop ? 'Tap to go in' : rich ? 'Open me!' : 'What is this?'; $('knock').style.visibility = $('knock2').style.visibility = hush ? 'hidden' : ''; $('knock2').textContent = joy ? 'Tap to go in' : rich ? 'Open me too!' : 'And this one?';
   $('act').textContent = t;
 }
 function setY() { OY = baseY - lift; $('scale').style.transform = `translate(${vw / 2}px,${OY.toFixed(2)}px) scale(${S})`; }
@@ -266,11 +269,12 @@ function shore(L, B, edge, s) {
 /* ---------- places ---------- */
 $('mystery').onclick = () => { if (talk) nextLine(); else tx = MEETX; };
 const limit = () => joined ? MAX : MEETX; // Baba waits here, nobody walks past
-function go(i) { stopGame(); closeRobe(); if (talk || D || wipe) return; if (cafe) return leaveCafe(i); tx = i === AT.dubai ? homeX() : Math.min(PLACES[i].x + PLACES[i].off, limit()); wake(); }
+function go(i) { stopGame(); closeRobe(); if (talk || D || wipe) return; if (cafe) return leaveCafe(i); if (kin) return leaveJoy(i); if (i === AT.dubai) want = ''; tx = i === AT.dubai ? homeX() : Math.min(PLACES[i].x + PLACES[i].off, limit()); wake(); }
 function enter(i) {
   here = i; marks(); label(); const p = PLACES[i], id = p.id; if (id === 'dress') $('hanger').hidden = false; $('hanger').classList.toggle('low', id === 'gift' || id === 'dubai'); $('cash').classList.toggle('low', id === 'gift' || id === 'dubai');
   if (id === 'baba' && !joined) return;
-  if (id === 'dubai' && rich && !shop) say('Remember this giant box, Cheruthu? Now you have all your gifts, so it’s time. Open it!', B_);
+  if (id === 'dubai' && side() === 'joy') say(joy ? 'Your Kinder Joy shop is waiting, Cheruthu! Come!' : 'See, the second box is dancing! It wants you to open it!', B_);
+  else if (id === 'dubai' && rich && !shop) say('Remember this giant box, Cheruthu? Now you have all your gifts, so it’s time. Open it!', B_);
   else if (id === 'dubai' && rich && !feast) say('Come, let’s go in! Order anything you like, it’s all from your gift!', B_);
   else if (id === 'gift' && rich) say('Your dirhams are waiting. Shall we fly to Dubai? One more surprise is there!', B_);
   else if (id === 'dubai' && joined) say('So this is your Dubai! Come, show me everything, Cheruthu.', B_);
@@ -282,8 +286,8 @@ function enter(i) {
   if (p.who === B_) feelB(id === 'sweet' ? 'up' : 'point', 'smile', 2.600);
 }
 function meet() { baba.prep(BABA_LOOKS.glass.fit); talk = { i: -1 }; tx = null; key = 0; drag = false; closeRobe(); drop(); marks(); nextLine(); }
-const rattle = () => { const b = $('mystery'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .4, 420); };
-function reveal(quick) { $('mystery').classList.add('burst'); $('baba').style.visibility = ''; $('mystery').disabled = true; if (quick) $('mystery').hidden = true; else setTimeout(() => $('mystery').hidden = true, 500); }
+const rattle = () => { V3?.bump('mystery'); const b = $('mystery'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .4, 420); };
+function reveal(quick) { V3?.burst(quick); $('mystery').classList.add('burst'); $('baba').style.visibility = ''; $('mystery').disabled = true; if (quick) $('mystery').hidden = true; else setTimeout(() => $('mystery').hidden = true, 500); }
 function babaIcon() { const b = document.querySelector(`[data-go="${AT.baba}"]`); b.firstElementChild.innerHTML = FACE; b.setAttribute('aria-label', 'Baba'); }
 function nextLine() {
   const now = performance.now(); if (now - talk.at < 350) return; talk.at = now; talk.i++; const L = MEET[talk.i];
@@ -330,8 +334,8 @@ function drawRobe(keep) {
   $('dresses').scrollLeft = keep ? at : 0;
 }
 let menuOn = false; // the same sheet is also the cafe menu
-function drawMenu() { $('people').hidden = true; $('robeName').hidden = false; $('robeName').textContent = 'What would you like?'; $('slots').innerHTML = CAFE.CATS.map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === slot}">${n}</button>`).join(''); $('dresses').innerHTML = CAFE.MENU.filter(d => d.cat === slot).map(d => `<button data-k="${d.id}">${CAFE.draw(d)}${d.name}<small>${d.price} dirhams</small></button>`).join(''); }
-function openRobe() { if (game || talk || A.on || D || wipe || (cafe && !cafe.down)) return; $('robeName').textContent = 'Cheruthu’s wardrobe'; $('robeSay').textContent = 'What should I wear?'; wake(); if (is('dress') && Math.abs(x - 2000) > 60) tx = 2000; else if (!is('dress')) tx = null; key = 0; robe = true; slot = 'look'; who = 'girl'; $('ui').style.visibility = 'hidden'; drawRobe(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
+function drawMenu() { $('people').hidden = true; $('robeName').hidden = false; $('robeName').textContent = 'What would you like?'; $('slots').innerHTML = CAFE.CATS.map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === slot}">${n}</button>`).join(''); $('dresses').innerHTML = CAFE.MENU.filter(d => d.cat === slot).map(d => `<button data-k="${d.id}">${caf ? '<img alt="">' : CAFE.draw(d)}${d.name}<small>${d.price} dirhams</small></button>`).join(''); if (caf) { const im = [...$('dresses').querySelectorAll('[data-k] img')]; (function next() { const m = im.shift(); if (!m || !m.isConnected) return; m.src = CAFE3D.picture(m.parentNode.dataset.k); setTimeout(next, 0); })(); } }
+function openRobe() { if (game || talk || A.on || D || wipe || kin || (cafe && !cafe.down)) return; $('robeName').textContent = 'Cheruthu’s wardrobe'; $('robeSay').textContent = 'What should I wear?'; wake(); if (is('dress') && Math.abs(x - 2000) > 60) tx = 2000; else if (!is('dress')) tx = null; key = 0; robe = true; slot = 'look'; who = 'girl'; $('ui').style.visibility = 'hidden'; drawRobe(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
 function closeRobe() { if (!robe) return; robe = menuOn = false; liftTo = 0; $('sheet').classList.remove('on'); $('ui').style.visibility = ''; }
 function pick(s, k, quiet) {
   const her = who === 'girl', off = s === 'extra' && fit.extra.includes(k), next = withItem(s, k), L = (her ? LOOKS : BABA_LOOKS)[k];
@@ -344,8 +348,8 @@ function pick(s, k, quiet) {
   $('robeSay').textContent = $('line').textContent;
 }
 const wear = k => { who = 'girl'; if (k === 'shades') pick('glasses', fit.glasses === 'black' ? 'none' : 'black'); else pick('extra', k); if (robe) drawRobe(1); };
-$('dresses').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (menuOn) return orderDish(k); if (isOn(slot, k) && slot !== 'extra') return; pick(slot, k); drawRobe(1); $('dresses').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
-$('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; slot = b.dataset.s; const at = $('slots').scrollLeft; menuOn ? drawMenu() : drawRobe(); $('slots').scrollLeft = at; const n = $('slots').querySelector(`[data-s="${slot}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+$('dresses').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (kin) return kin.look(k); if (menuOn) return orderDish(k); if (isOn(slot, k) && slot !== 'extra') return; pick(slot, k); drawRobe(1); $('dresses').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); };
+$('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; if (kin) return kin.tab(b.dataset.s); slot = b.dataset.s; const at = $('slots').scrollLeft; menuOn ? drawMenu() : drawRobe(); $('slots').scrollLeft = at; const n = $('slots').querySelector(`[data-s="${slot}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
 $('people').onclick = e => { const b = e.target.closest('[data-who]'); if (b) { who = b.dataset.who; slot = 'look'; drawRobe(); $('robeSay').textContent = who === 'girl' ? 'What should I wear?' : 'You choose, Cheruthu. I trust you!'; } };
 $('shutRobe').onclick = closeRobe; $('robe').onclick = openRobe; $('hanger').onclick = () => robe ? closeRobe() : openRobe();
 
@@ -362,9 +366,9 @@ function runCat(dt) {
   if (K.s === 'leap') { const t = Math.min(1, K.t / .5), e = smooth(t); K.x = lerp(K.fx, x + dir * 6, e); K.y = lerp(700, 560, e) - Math.sin(t * Math.PI) * 90; if (t >= 1) { catState('held'); hearts(sx(x), sy(470), 12); purr(); feel('rest', 'happy', 1.800); say(joined && K.pets ? 'Baba, look! The cat likes me more than you.' : 'Got you! Tap the cat to pet it.'); K.pets = 0; } }
   if (K.s === 'down') { const t = Math.min(1, K.t / .45); K.x = lerp(K.fx, x - 95, t); K.y = lerp(K.fy, 700, t * t) - Math.sin(t * Math.PI) * 40; K.dir = -1; if (t >= 1) { K.y = 700; catState('follow'); } }
   if (K.s === 'held') { K.x = x; K.y = 580; K.v = 0; return; }
-  if (K.s === 'follow') { const d = (cafe ? CAFEX - 292 : clamp(x - 118, MIN - 60, MAX)) - K.x; want = Math.abs(d) < 14 && Math.abs(vel) < 20 ? 0 : clamp(d * 5 + vel, -760, 760); }
+  if (K.s === 'follow') { const d = (kin ? JOYX - 300 : cafe ? CAFEX - 292 : clamp(x - 118, MIN - 60, MAX)) - K.x; want = Math.abs(d) < 14 && Math.abs(vel) < 20 ? 0 : clamp(d * 5 + vel, -760, 760); }
   K.v += (want - K.v) * (1 - Math.exp(-dt * 10)); if (K.s === 'run' || K.s === 'follow') K.x += K.v * dt;
-  const moving = K.s === 'leap' || K.s === 'down' || Math.abs(K.v) > 26; if (moving && Math.abs(K.v) > 26) K.dir = Math.sign(K.v); else if (K.s === 'follow') K.dir = 1;
+  const moving = K.m = K.s === 'leap' || K.s === 'down' || Math.abs(K.v) > 26; if (moving && Math.abs(K.v) > 26) K.dir = Math.sign(K.v); else if (K.s === 'follow') K.dir = 1;
   K.ph += Math.abs(K.v) * dt * .055; K.d += (K.dir - K.d) * (1 - Math.exp(-dt * 14));
   KP.sit.style.display = moving ? 'none' : ''; KP.walk.style.display = moving ? '' : 'none';
   if (moving) { const air = K.s === 'leap' || K.s === 'down'; KP.legs.forEach((l, i) => l.setAttribute('transform', `rotate(${(air ? (i % 2 ? -34 : 34) : Math.sin(K.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 27).toFixed(1)} ${l.dataset.x} 62)`)); KP.tail2.setAttribute('transform', `rotate(${(Math.sin(time * 6) * 7).toFixed(1)} 20 58)`); }
@@ -379,7 +383,7 @@ function startGame() { drop(); left = 10; game = { t: 0, list: [] }; tx = null; 
 function stopGame() { if (!game) return; game = null; $('drops').innerHTML = ''; B.t = .01; label(); }
 function runGame(dt) {
   game.t -= dt; const w = Math.min(viewW / 2 - 50, 340), G = SWEET;
-  if (game.t <= 0) { game.t = .75; const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'drop'); e.setAttribute('viewBox', '-34 -34 68 68'); e.innerHTML = SWEETS[Math.random() * 4 | 0]; $('drops').append(e); game.list.push({ e, x: G + rnd(-w, w), y: 160, v: rnd(170, 240), w: rnd(1, 3), a: rnd(-60, 60) }); }
+  if (game.t <= 0) { game.t = .75; const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'drop'); e.setAttribute('viewBox', '-34 -34 68 68'); const kind = Math.random() * 4 | 0; e.innerHTML = SWEETS[kind]; $('drops').append(e); game.list.push({ e, kind, x: G + rnd(-w, w), y: 160, v: rnd(170, 240), w: rnd(1, 3), a: rnd(-60, 60) }); }
   for (const d of game.list) {
     d.y += d.v * dt; d.x += Math.sin(time * d.w + d.a) * 26 * dt; d.e.style.transform = `translate(${d.x}px,${d.y}px) rotate(${d.a + d.y * .3}deg)`;
     if (d.y > 420 && d.y < 610 && Math.abs(d.x - x) < 80) { d.dead = 1; left--; label(); confetti(sx(d.x), sy(d.y), 8, 200); ding(84 - left); mood = 'happy'; moodT = .5; jumpB(); if (left === 5) say('Halfway! Left… no, right! You’re doing great!', B_); if (left <= 0) break; }
@@ -401,7 +405,7 @@ function gift() {
   if (opened) return showLetter();
   if (Math.abs(x - PLACES[AT.gift].x) > 260) return go(AT.gift);
   const miss = ['sweet', 'cake'].find(k => !has(k)); if (miss) { say(miss === 'sweet' ? 'Wait, Cheruthu! First catch the sweets, then the gift.' : 'Wait, Cheruthu! First blow out your candles, then the gift.', B_); feelB('point', 'smile', 2); setTimeout(() => is('gift') && go(AT[miss]), 1900); return; }
-  const b = $('box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); shakes++; puff(.15, .3, 500); ding(64 + shakes * 5);
+  const b = $('box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); V3?.bump('gift'); shakes++; puff(.15, .3, 500); ding(64 + shakes * 5);
   if (shakes === 1) { say('Something is moving inside! Baba, what is it?'); feel('shy', 'smile', 1.200); return; }
   if (shakes === 2) { say('I’m not telling! One more time!', B_); feelB('clap', 'smile', 1.500); return; }
   openBox(); finish('gift'); feel('cheer', 'happy', 3); feelB('cheer', 'happy', 3); jump(); const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 60, 120, 800); hearts(r.left + r.width / 2, r.top + 40, 14); ding(72, 76, 79, 84); setTimeout(showLetter, 1500);
@@ -423,46 +427,62 @@ function flyDirect() { if (D || wipe) return; if (Math.abs(x - PLACES[AT.gift].x
 
 /* ---------- the beach cafe ---------- */
 const seatX = () => CAFEX - (joined ? 84 : 0), SLOT = [-60, 60, -172, 172];
-const LOCK = () => !!(cafe || D || wipe);
+const LOCK = () => !!(cafe || kin || D || wipe);
+let caf = null; // the 3D room of the cafe, while they are inside
 function enterCafe() {
   if (!shop || talk || A.on || LOCK()) return; closeRobe(); drop(); wake(); tx = null; key = 0; ding(67, 72, 79);
-  wipe = { t: 0, fn() { cafe = { down: false, dishes: [null, null, null, null], busy: 0, turn: 0 }; x = CAFEX - 330; cam = CAFEX; camV = 0; vel = 0; tx = seatX(); dir = 1; if (joined) { B.x = CAFEX + 340; B.v = 0; } if (K.s === 'follow') { K.x = CAFEX - 420; } $('cafeIn').hidden = $('cafeTable').hidden = false; label(); say('Unlimited money and an empty stomach. This is the best day!'); } };
+  wipe = { t: 0, fn() { cafe = { down: false, dishes: [null, null, null, null], busy: 0, turn: 0 }; x = CAFEX - 330; cam = CAFEX; camV = 0; vel = 0; tx = seatX(); dir = 1; if (joined) { B.x = CAFEX + 340; B.v = 0; } if (K.s === 'follow') { K.x = CAFEX - 420; } if (V3 && CAFE3D) caf = CAFE3D.open({ V3, X: CAFEX, SLOT }); $('cafeIn').hidden = !!caf; $('cafeTable').hidden = false; label(); say('Unlimited money and an empty stomach. This is the best day!'); } };
 }
 function leaveCafe(i = AT.dubai) {
   if (!cafe || wipe) return; closeRobe(); ding(72, 67);
-  wipe = { t: 0, fn() { $('cafeTable').querySelectorAll('.dish,.fly-food').forEach(n => n.remove()); cafe = null; low = 0; x = cam = HOME + 200; camV = vel = 0; dir = 1; tx = null; here = AT.dubai; if (joined) { B.x = x + 135; B.v = 0; } if (K.s === 'follow') K.x = x - 118; $('cafeIn').hidden = $('cafeTable').hidden = true; for (const n of ['hero', 'baba']) $(n).classList.remove('sit'); marks(); label(); say(feast ? 'My stomach is so full! Best café in Dubai.' : 'We’ll come back when I’m hungry!'); if (i !== AT.dubai) setTimeout(() => go(i), 700); } };
+  wipe = { t: 0, fn() { $('cafeTable').querySelectorAll('.dish,.fly-food').forEach(n => n.remove()); cafe = null; caf?.close(); caf = null; low = 0; x = cam = HOME + 200; camV = vel = 0; dir = 1; tx = null; here = AT.dubai; if (joined) { B.x = x + 135; B.v = 0; } if (K.s === 'follow') K.x = x - 118; $('cafeIn').hidden = $('cafeTable').hidden = true; for (const n of ['hero', 'baba']) $(n).classList.remove('sit'); marks(); label(); want = ''; say(!feast ? 'We’ll come back when I’m hungry!' : toys ? 'My stomach is so full! Best café in Dubai.' : 'My stomach is full! But wait, there is one more gift box on the left!'); if (i !== AT.dubai) setTimeout(() => go(i), 700); } };
 }
 function openMenu() { if (!cafe || !cafe.down || robe || wipe) return; robe = menuOn = true; slot = CAFE.CATS.some(([k]) => k === cafe.cat) ? cafe.cat : 'drink'; $('robeSay').textContent = 'Order anything! The dirhams never finish.'; $('ui').style.visibility = 'hidden'; drawMenu(); $('sheet').classList.add('on'); resize(); ding(67, 72, 76); }
 const cafeSay = (t, w = C_) => { say(t, w); $('robeSay').textContent = t; };
 function orderDish(id) {
   const d = CAFE.MENU.find(m => m.id === id), s = cafe.dishes.indexOf(null); cafe.cat = slot;
   if (s < 0) return cafeSay('The table is full! Let’s eat something first.');
-  const n = document.createElement('button'); n.className = 'dish'; n.setAttribute('aria-label', 'Eat ' + d.name); n.style.cssText = `left:${SLOT[s] - 58}px;top:536px`; n.innerHTML = CAFE.draw(d); n.onclick = () => bite(s); $('cafeTable').append(n);
+  const n = document.createElement('button'); n.className = 'dish'; n.setAttribute('aria-label', 'Eat ' + d.name); n.style.cssText = `left:${SLOT[s] - 58}px;top:536px`; if (caf) { caf.order(s, id); caf.hot(s, d.hot); } else n.innerHTML = CAFE.draw(d); n.onclick = () => bite(s); $('cafeTable').append(n);
   cafe.dishes[s] = { d, n, eaten: 0 }; ding(84, 88); puff(.08, .3, 2600); feel('clap', 'happy', 1.300); if (joined) feelB('clap', 'smile', 1.300); label(); drawMenu(); cafeSay(`${d.name}, please! Wow, that was fast. Tap it to eat!`);
 }
 function bite(s) {
   const o = cafe && cafe.dishes[s]; if (!o || o.eaten >= 4 || cafe.busy > time) return; cafe.busy = time + .75; const hers = !joined || cafe.turn++ % 3 < 2, P = hers ? { x: seatX() + 13, y: 527 } : { x: CAFEX + 74, y: 548 }, act = hers ? feel : feelB, drink = o.d.cat === 'drink';
-  o.eaten++; act('eat', 'bite', .5); const m = document.createElement('div'); m.className = 'fly-food'; m.innerHTML = CAFE.draw(o.d).replace(/<g class="steam".*?<\/g>/, ''); $('cafeTable').append(m); const x0 = SLOT[s] + 24, y0 = 578, x1 = P.x - CAFEX, y1 = P.y;
+  o.eaten++; act('eat', 'bite', .5); const m = document.createElement('div'); m.className = 'fly-food'; if (!caf) m.innerHTML = CAFE.draw(o.d).replace(/<g class="steam".*?<\/g>/, ''); $('cafeTable').append(m); const x0 = SLOT[s] + 24, y0 = 578, x1 = P.x - CAFEX, y1 = P.y; caf?.eat(s, 1 - o.eaten / 4, x1, 700 - y1, .43);
   const an = m.animate([0, .25, .5, .75, 1].map(u => ({ transform: `translate(${lerp(x0, x1, u)}px,${lerp(y0, y1, u) - Math.sin(u * Math.PI) * 34}px) scale(${lerp(1, .55, u)})` })), { duration: still ? 1 : 430, easing: 'ease-in-out' });
-  setTimeout(() => { o.n.innerHTML = CAFE.draw(o.d, 1 - o.eaten / 4); }, 60);
+  if (!caf) setTimeout(() => { o.n.innerHTML = CAFE.draw(o.d, 1 - o.eaten / 4); }, 60);
   an.onfinish = () => { m.remove(); if (!cafe) return; act('eat', 'chew', .25); setTimeout(() => cafe && act('dine', 'chew', .9), 200); drink ? (puff(.18, .3, 700), note(330, ac ? ac.currentTime : 0, .15, .05)) : (puff(.05, .6, 3400), setTimeout(() => puff(.05, .5, 3000), 130)); if (!drink) confetti(sx(P.x), sy(P.y + 8), 5, 90);
-    if (o.eaten >= 4) { feast++; cafe.dishes[s] = null; o.n.classList.add('gone'); setTimeout(() => o.n.remove(), 420); hearts(sx(P.x), sy(430), 9); ding(76, 79, 84); cafeSay(o.d.yum); label(); if (joined && feast % 3 === 0) setTimeout(() => cafe && !cafe.dishes.some(Boolean) && cafeSay(['Eat, eat! Today nobody counts the calories.', 'Leave some for me, Cheruthu!', 'One more karak? The night is still young!'][feast / 3 % 3 | 0], B_), 3200); }
+    if (o.eaten >= 4) { feast++; cafe.dishes[s] = null; caf?.clear(s); o.n.classList.add('gone'); setTimeout(() => o.n.remove(), 420); hearts(sx(P.x), sy(430), 9); ding(76, 79, 84); cafeSay(o.d.yum); label(); if (joined && feast % 3 === 0) setTimeout(() => cafe && !cafe.dishes.some(Boolean) && cafeSay(['Eat, eat! Today nobody counts the calories.', 'Leave some for me, Cheruthu!', 'One more karak? The night is still young!'][feast / 3 % 3 | 0], B_), 3200); }
   };
 }
 /* the giant present: locked all through the walk, opened together at the very end */
-const party = () => is('dubai') && rich && !feast && !cafe && !D && !A.on, homeX = () => HOME + (rich && !feast ? 120 : 0);
-function openShop() {
-  if (shop || hush || !rich || A.on || LOCK()) return; closeRobe(); hush = 1; tx = homeX(); key = 0; drag = false; label(); const b = $('bigBox'), X = HOME + 328; b.classList.remove('shake'); b.classList.add('wobble'); say('It’s moving! Three… two… one…'); feel('shy', 'happy', 1.600); feelB('clap', 'smile', 1.600);
+// which present is next: the pink one on the right (cafe), the purple one on the left (joy), or none
+const side = () => !rich ? '' : want || (!feast ? 'cafe' : V3 && !toys ? 'joy' : ''), sgn = () => ({ cafe: 1, joy: -1 })[side()] || 0;
+const party = () => is('dubai') && !!side() && !cafe && !kin && !D && !A.on, homeX = () => HOME + 120 * sgn();
+const BOXES = { cafe: { box: 'bigBox', data: 'shop', wow: 'A CAFÉ?! A whole café inside a gift box?!', ask: 'Karama Beach Café, just for you! Go in, sit down and eat anything you like.' }, joy: { box: 'joyBox', data: 'joy', wow: 'KINDER JOY! A whole shop full of it! Am I dreaming?!', ask: 'Five editions, ten toys in each one, Cheruthu! Find them all, and a secret egg will open!' } };
+function openShop(k = 'cafe') {
+  if ((k === 'cafe' ? shop : joy) || hush || !rich || A.on || LOCK()) return; closeRobe(); hush = 1; want = k; tx = homeX(); key = 0; drag = false; label(); const O = BOXES[k], b = $(O.box), X = HOME + 328 * sgn(); V3?.wobble(k, true); b.classList.remove('shake'); b.classList.add('wobble'); say('It’s moving! Three… two… one…'); feel('shy', 'happy', 1.600); feelB('clap', 'smile', 1.600);
   [60, 62, 64, 65, 67, 69].forEach((n, i) => setTimeout(() => ding(n), i * 260));
-  setTimeout(() => { b.classList.remove('wobble'); $('dubai').dataset.shop = 'going'; puff(1.100, .5, 700); ding(72, 76, 79, 84, 88, 91); confetti(sx(X), sy(470), 130, 900); hearts(sx(X), sy(420), 16); setTimeout(() => confetti(sx(X), sy(330), 70, 700), 650); feel('cheer', 'happy', 3); feelB('cheer', 'happy', 3); jump(); jumpB(); say('A CAFÉ?! A whole café inside a gift box?!'); }, 1700);
-  setTimeout(() => { shop = true; hush = 0; $('dubai').dataset.shop = 'open'; label(); say('Karama Beach Café, just for you! Go in, sit down and eat anything you like.', B_); feelB('point', 'smile', 4); }, 4300);
+  setTimeout(() => { b.classList.remove('wobble'); $('dubai').dataset[O.data] = 'going'; V3?.reveal(k); puff(1.100, .5, 700); ding(72, 76, 79, 84, 88, 91); confetti(sx(X), sy(470), 130, 900); hearts(sx(X), sy(420), 16); setTimeout(() => confetti(sx(X), sy(330), 70, 700), 650); feel('cheer', 'happy', 3); feelB('cheer', 'happy', 3); jump(); jumpB(); say(O.wow); }, 1700);
+  setTimeout(() => { k === 'cafe' ? shop = true : joy = true; hush = 0; $('dubai').dataset[O.data] = 'open'; label(); say(O.ask, B_); feelB('point', 'smile', 4); }, 4700);
 }
 const PEEK = [['A giant gift box! The tag says “open me last”. What can it be?'], ['It won’t open! I think I must get all my other gifts first.'], ['I shook it, and no sound at all! Okay, okay. I will wait.']], PEEKB = [['No peeking, Cheruthu! This one is for the very end.', 1], ['Not yet! First get all your other gifts.', 1], ['Baba, just one small hint? Please?']];
-$('bigBox').onclick = () => {
-  if (talk || A.on || hush || LOCK()) return; if (rich) return Math.abs(x - HOME) > 320 ? go(AT.dubai) : openShop();
-  const b = $('bigBox'), n = nTap.bigBox = (nTap.bigBox || 0) + 1, [t, baba] = (joined ? PEEKB : PEEK)[(n - 1) % 3]; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .3, 500); ding(60 + n % 3 * 4, 67); say(t, baba ? B_ : C_); baba ? feelB('point', 'smile', 2) : feel('shy', 'smile', 1.600);
+const PEEK2 = [['Another giant box! It has small eggs all over it. Hmm…'], ['Something is rolling inside! Rattle, rattle…'], ['Two giant gifts and I can’t open even one! This is not fair.']], PEEK2B = [['That one is also for the very end, Cheruthu!', 1], ['It smells like chocolate… Baba, is it chocolate?'], ['I’m not saying anything! My lips are sealed.', 1]];
+for (const [k, id] of [['cafe', 'bigBox'], ['joy', 'joyBox']]) $(id).onclick = () => {
+  if (talk || A.on || hush || LOCK()) return; if (rich) { want = k; return Math.abs(x - HOME) > 420 ? go(AT.dubai) : openShop(k); }
+  const b = $(id), n = nTap[id] = (nTap[id] || 0) + 1, [t, baba] = (k === 'joy' ? joined ? PEEK2B : PEEK2 : joined ? PEEKB : PEEK)[(n - 1) % 3]; V3?.bump(k); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); puff(.15, .3, 500); ding(60 + n % 3 * 4, 67); say(t, baba ? B_ : C_); baba ? feelB('point', 'smile', 2) : feel('shy', 'smile', 1.600);
 };
-$('cafeDoor').onclick = enterCafe; $('leave').onclick = () => leaveCafe(); $('order').onclick = openMenu;
+$('cafeDoor').onclick = () => { want = 'cafe'; enterCafe(); }; $('leave').onclick = () => kin ? leaveJoy() : leaveCafe(); $('order').onclick = () => kin ? kin.album() : openMenu();
+/* the Kinder Joy shop: the room and the eggs are in eggshop.js, the toys in toys3d.js */
+const gap = () => clamp(viewW * .33, 148, 210);
+function enterJoy() {
+  if (!joy || !V3 || talk || A.on || LOCK()) return; closeRobe(); drop(); wake(); want = 'joy'; tx = null; key = 0; ding(67, 72, 79, 84);
+  wipe = { t: 0, fn() { kin = EGGS.open({ V3, JOYX, C_, B_, still, say, feel, feelB, confetti, hearts, ding, puff, note, hz, now: () => ac ? ac.currentTime : 0, sx, sy, label, jump, jumpB, viewW: () => viewW, joined: () => joined, her: () => x, him: () => B.x, opened: n => { toys += n; }, shut: closeRobe, sheet() { robe = menuOn = true; $('ui').style.visibility = 'hidden'; $('sheet').classList.add('on'); resize(); ding(67, 72, 76); } }); x = JOYX - 380; cam = JOYX; camV = 0; vel = 0; tx = JOYX - gap(); dir = 1; if (joined) { B.x = JOYX + 400; B.v = 0; } if (K.s === 'follow') K.x = JOYX - 460; label(); say(kin.hello); } };
+}
+function leaveJoy(i = AT.dubai) {
+  if (!kin || wipe) return; ding(72, 67);
+  wipe = { t: 0, fn() { kin.close(); kin = null; want = ''; x = cam = HOME - 200; camV = vel = 0; dir = 1; tx = null; here = AT.dubai; if (joined) { B.x = x + 135; B.v = 0; } if (K.s === 'follow') K.x = x - 118; marks(); label(); say(toys ? 'My pockets are full of toys! Best birthday ever!' : 'Wait for me, little eggs. I will be back!'); if (i !== AT.dubai) setTimeout(() => go(i), 700); } };
+}
+$('joyDoor').onclick = enterJoy;
 
 /* ---------- controls ---------- */
 addEventListener('pointerdown', wake, true);
@@ -480,13 +500,13 @@ $('act').addEventListener('contextmenu', e => e.preventDefault());
 const blowStart = () => { if (is('cake') && out < 5) { drop(); blowing = true; tx = Math.abs(x - BLOW) > 30 ? BLOW : null; } };
 $('act').addEventListener('pointerdown', blowStart);
 $('act').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') blowStart(); });
-$('act').onclick = () => { wake(); if (D || wipe || A.on) return; if (cafe) { if (!cafe.down) return; const s = cafe.dishes.findIndex(Boolean); s < 0 ? openMenu() : bite(s); } else if (is('dubai') && rich && !feast) shop ? enterCafe() : openShop(); else if (is('gift') && rich) flyDirect(); else if (talk) nextLine(); else if (is('dress') && !has('dress')) openRobe(); else if (is('sweet') && !has('sweet')) { if (!game) startGame(); } else if (is('cake') && out < 5) { /* held, not clicked */ } else if (is('gift')) gift(); else go(here + 1); };
+$('act').onclick = () => { wake(); if (D || wipe || A.on) return; if (cafe) { if (!cafe.down) return; const s = cafe.dishes.findIndex(Boolean); s < 0 ? openMenu() : bite(s); } else if (kin) kin.act(); else if (is('dubai') && side()) side() === 'cafe' ? shop ? enterCafe() : openShop('cafe') : joy ? enterJoy() : openShop('joy'); else if (is('gift') && rich) flyDirect(); else if (talk) nextLine(); else if (is('dress') && !has('dress')) openRobe(); else if (is('sweet') && !has('sweet')) { if (!game) startGame(); } else if (is('cake') && out < 5) { /* held, not clicked */ } else if (is('gift')) gift(); else go(here + 1); };
 $('map').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); };
 $('s1').onclick = e => { const b = e.target.closest('[data-b]'); if (b) pop(+b.dataset.b); };
 $('s2').onclick = e => { const b = e.target.closest('[data-w]'); if (b) wear(b.dataset.w); };
 $('box').onclick = gift;
 const nTap = {};
-function toy(id, lines, fn) { $(id).onclick = () => { if (talk || A.on || LOCK()) return; const b = $(id), n = nTap[id] = (nTap[id] || 0) + 1, r = b.getBoundingClientRect(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); say(lines[(n - 1) % lines.length]); fn(r.left + r.width / 2, r.top + r.height * .3); }; }
+function toy(id, lines, fn) { $(id).onclick = () => { if (talk || A.on || LOCK()) return; const b = $(id), n = nTap[id] = (nTap[id] || 0) + 1, r = b.getBoundingClientRect(); V3?.bump(id); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); say(lines[(n - 1) % lines.length]); fn(r.left + r.width / 2, r.top + r.height * .3); }; }
 toy('camel', CAMEL, (px, py) => { feel('wave', 'smile', 1.800); hearts(px, py, 8); ding(55, 60, 64); });
 toy('radio', RADIO, (px, py) => { feel('cheer', 'happy', 1.800); jump(); confetti(px, py, 24, 320); ding(72, 76, 79, 76, 84, 79, 88); });
 $('touch').onclick = () => { if (talk) return nextLine(); say(TAPS[tapN % TAPS.length]); const p = [['cheer', 'happy'], ['rest', 'happy'], ['cheer', 'smile'], ['wave', 'smile'], ['shy', 'smile'], ['wave', 'happy'], ['shy', 'happy']][tapN++ % 7]; feel(p[0], p[1], 1.800); jump(); ding(76 + tapN % 5, 83); };
@@ -506,7 +526,7 @@ function runPlane(dt) {
     if (A.on) { x = A.x; vel = 0; B.x = A.x; B.v = 0; } if (A.on && !was) { jump(); jumpB(); ding(60, 67, 72); say('Seat belts on! Bye bye, Kerala. We’ll be back soon!', B_); }
     if (u > .86 && !wipe) wipe = { t: 0, fn() { D = null; x = cam = SEA1 - 520; camV = vel = 0; dir = -1; tx = homeX(); A.mid = true; B.x = x; here = AT.college; marks(); label(); say('Good morning, Dubai! We slept the whole way.'); } };
   } else {
-    A.on = !cafe && x > BOARD && x < LAND; A.x = clamp(x, BOARD, LAND);
+    A.on = !cafe && !kin && x > BOARD && x < LAND; A.x = clamp(x, BOARD, LAND);
     if (A.on && !was) { drag = false; A.mid = false; jump(); puff(.9, .4, 600); ding(60, 67, 72); say(right ? FLY[0] : FLYBACK); }
     if (!A.on && was) { puff(.3, .4, 500); jump(); confetti(sx(x), sy(520), 40, 420); ding(72, 76, 79); $('catBox').style.visibility = ''; }
     if (A.on !== was) label();
@@ -519,7 +539,7 @@ function runPlane(dt) {
   AP.cat.style.display = A.on && K.s === 'follow' ? '' : 'none'; AP.shade.style.display = A.alt > 4 ? 'none' : ''; AP.gear.style.display = A.alt > 40 ? 'none' : '';
   for (const n of ['hero', 'baba']) $(n).classList.toggle('fly', A.seat > .5);
   const f = Math.abs(A.face) < .08 ? .08 : A.face, off = Math.abs(A.x - cam) > viewW / 2 + 330, tf = `translate3d(${A.x.toFixed(2)}px,${(700 - A.alt).toFixed(2)}px,0) rotate(${A.tilt.toFixed(2)}deg)`;
-  AP.name.setAttribute('transform', f < 0 ? 'translate(-254 0) scale(-1 1)' : ''); for (const n of ['plane', 'planeBack']) { $(n).hidden = off || !!cafe; poke($(n), tf); $(n).firstElementChild.style.transform = `scaleX(${f.toFixed(3)})`; }
+  AP.name.setAttribute('transform', f < 0 ? 'translate(-254 0) scale(-1 1)' : ''); for (const n of ['plane', 'planeBack']) { $(n).hidden = off || !!cafe || !!V3; poke($(n), tf); $(n).firstElementChild.style.transform = `scaleX(${f.toFixed(3)})`; }
 }
 // where somebody is: walking on the path, sitting in the plane (s = place in the cabin), or at the cafe table
 function stand(el, px, py, s, k, down) { const q = A.seat, a = A.tilt * Math.PI / 180, hx = A.face * s, hy = 8, X = A.x + hx * Math.cos(a) - hy * Math.sin(a), Y = 700 - A.alt + hx * Math.sin(a) + hy * Math.cos(a); el.classList.toggle('sit', low > .02); poke(el, `translate3d(${lerp(px, X, q).toFixed(2)}px,${(lerp(py, Y, q) + down * low).toFixed(2)}px,0) rotate(${(A.tilt * q).toFixed(2)}deg) scale(${lerp(1, k, q).toFixed(3)})`); }
@@ -532,15 +552,15 @@ function runBaba(dt) {
   let want = 0;
   if (joined) {
     const near = Math.abs(PLACES[here].x + PLACES[here].off * .5 - x) < 330, p = PLACES[here];
-    const spot = cafe ? CAFEX + 84 : party() && Math.abs(vel) < 140 && Math.abs(x - homeX()) < 200 ? x - 112 : robe && Math.abs(vel) < 60 ? x + (is('dress') ? -140 : 125) : near && (game || Math.abs(vel) < 140) && { college: p.x + 130, dress: p.x - 140, baba: p.x + 80, sweet: p.x + Math.min(viewW / 2 - 90, 300), cake: p.x + 165, gift: p.x + 165 }[p.id];
+    const spot = kin ? JOYX + gap() : cafe ? CAFEX + 84 : party() && Math.abs(vel) < 140 && Math.abs(x - homeX()) < 200 ? x - 112 * sgn() : robe && Math.abs(vel) < 60 ? x + (is('dress') ? -140 : 125) : near && (game || Math.abs(vel) < 140) && { college: p.x + 130, dress: p.x - 140, baba: p.x + 80, sweet: p.x + Math.min(viewW / 2 - 90, 300), cake: p.x + 165, gift: p.x + 165 }[p.id];
     const goal = spot || Math.min(x + 135, MAX + 165), d = goal - B.x;
-    want = Math.abs(d) < 4 && Math.abs(vel) < 20 ? 0 : clamp(d * 4.500 + (spot ? 0 : vel), -820, 820); if (cafe) want = clamp(want, -300, 300); if (A.on) want = 0;
+    want = Math.abs(d) < 4 && Math.abs(vel) < 20 ? 0 : clamp(d * 4.500 + (spot ? 0 : vel), -820, 820); if (cafe || kin) want = clamp(want, -300, 300); if (A.on) want = 0;
   }
   B.v += (want - B.v) * ease(dt, 8); B.x += B.v * dt; if (joined && Math.abs(B.x - x) > 1500) B.x = x + 400;
   const sp = Math.abs(B.v); if (sp > 45) B.dir = Math.sign(B.v); else B.dir = x < B.x ? -1 : 1; if (A.on) B.dir = A.face < 0 ? -1 : 1;
   B.ph += sp * dt * .029; hopStep(B, dt); if (B.t > 0 && (B.t -= dt) <= 0) { B.pose = 'rest'; B.mood = ''; }
   const talking = speaker === B_ && talkT > 0;
-  baba.draw(dt, time + 1.300, { speed: A.on ? 0 : B.v, ph: B.ph, pose: A.on ? 'rest' : B.t > 0 ? B.pose : low > .4 ? 'dine' : 'rest', mood: B.t > 0 ? B.mood : A.on ? 'smile' : '', dir: B.dir, hop: B.hop, talk: talking, look: gaze(B.x, 420), tint: cafe ? [1, .985, .95] : light(), hide: $('baba').style.visibility === 'hidden' || Math.abs(B.x - cam) > viewW / 2 + 250 });
+  baba.draw(dt, time + 1.300, { speed: A.on ? 0 : B.v, ph: B.ph, pose: A.on ? 'rest' : B.t > 0 ? B.pose : low > .4 ? 'dine' : 'rest', mood: B.t > 0 ? B.mood : A.on ? 'smile' : '', dir: B.dir, hop: B.hop, talk: talking, look: gaze(B.x, 420), tint: cafe || kin ? [1, .985, .95] : light(), hide: $('baba').style.visibility === 'hidden' || Math.abs(B.x - cam) > viewW / 2 + 250 });
   stand($('baba'), B.x, 694, -2, .48, 88);
 }
 function frame(ms) {
@@ -548,22 +568,22 @@ function frame(ms) {
   slow = dt > .03 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && sharp > 1) { sharp = 1; slow = 0; resize(); }
   // speed eases in and out instead of switching on and off
   if (A.on && !drag && !key && (tx === null || (tx > BOARD - 60 && tx < LAND + 60))) tx = dir > 0 ? PLACES[AT.college].off : homeX(); // never stop above the sea
-  if (D) { tx = null; key = 0; } if (cafe && !cafe.down && tx === null) { cafe.down = true; vel = 0; label(); say('Now, the menu please! One of everything!'); }
-  const far = tx !== null && !drag && Math.abs(tx - x) > 900, top = game ? 470 : A.on ? (tx !== null && Math.abs(tx - x) > 3800 ? 900 : 520) : cafe ? 300 : far ? 640 : 330; let want = 0;
+  if (D) { tx = null; key = 0; } if (cafe && !cafe.down && tx === null) { cafe.down = true; vel = 0; label(); say('Now, the menu please! One of everything!'); } if (kin && !kin.down && tx === null) { kin.down = true; vel = 0; label(); }
+  const far = tx !== null && !drag && Math.abs(tx - x) > 900, top = game ? 470 : A.on ? (tx !== null && Math.abs(tx - x) > 3800 ? 900 : 520) : cafe || kin ? 300 : far ? 640 : 330; let want = 0;
   if (robe && Math.abs(x - 2000) < 5) tx = null;
   if (key && !talk && !robe) want = key * top; else if (tx !== null) { const d = tx - x; want = clamp(d * 5.500, -top, top); if (Math.abs(d) < 3) { tx = null; want = 0; } }
   vel += (want - vel) * ease(dt, game ? 13 : 6.500); if (!want && Math.abs(vel) < 4) vel = 0;
-  x += vel * dt; const w = Math.min(viewW / 2 - 50, 340), lo = game ? SWEET - w : cafe ? CAFEX - 400 : MIN, hi = game ? SWEET + w : limit(); low += ((cafe && cafe.down ? 1 : 0) - low) * ease(dt, 7); if (!D && x < lo || !D && x > hi) if (x < lo || x > hi) { x = clamp(x, lo, hi); vel = 0; }
-  if (Math.abs(vel) > 30) dir = Math.sign(vel); else if (!key && (here >= AT.baba || cafe) && tx === null && !game && !A.on) dir = 1; if (D && A.on) dir = -1;
+  x += vel * dt; const w = Math.min(viewW / 2 - 50, 340), lo = game ? SWEET - w : kin ? JOYX - 460 : cafe ? CAFEX - 400 : MIN, hi = game ? SWEET + w : limit(); low += ((cafe && cafe.down ? 1 : 0) - low) * ease(dt, 7); if (!D && x < lo || !D && x > hi) if (x < lo || x > hi) { x = clamp(x, lo, hi); vel = 0; }
+  if (Math.abs(vel) > 30) dir = Math.sign(vel); else if (!key && (here >= AT.baba || cafe || kin) && tx === null && !game && !A.on) dir = 1; if (D && A.on) dir = -1;
   phase += Math.abs(vel) * dt * .031;
   if (!joined && !talk && x > MEETX - 6) { here = AT.baba; meet(); }
   const H = { hop, hv }; hopStep(H, dt); hop = H.hop; hv = H.hv;
   if (moodT > 0 && (moodT -= dt) <= 0) { mood = ''; pose = 'rest'; }
   let near = 0; PLACES.forEach((p, i) => { if (Math.abs(p.x + p.off * .5 - x) < 300) near = i + 1; });
-  if (near && near - 1 !== here && !D && !cafe) enter(near - 1); if (game) runGame(dt);
+  if (near && near - 1 !== here && !D && !cafe && !kin) enter(near - 1); if (game) runGame(dt);
   if (blowing && Math.abs(vel) < 30) { wind += dt; $('act').style.setProperty('--p', wind / .55 * 100 + '%'); if (wind > .55) { wind = 0; blowOut(); } } else wind = 0;
   if (!blowing) $('act').style.setProperty('--p', '0%');
-  const p = PLACES[here], pull = game ? 1 : smooth((330 - Math.abs(p.x + p.off * .5 - x)) / 200), ahead = clamp(vel / 330, -1, 1) * Math.min(60, viewW * .1) + (joined ? 60 * (1 - A.seat) : 0), goal = D ? D.p : cafe ? CAFEX : robe && joined ? (x + B.x) / 2 : party() ? lerp(x + ahead, HOME + Math.max(170, 480 - viewW / 2), smooth((380 - Math.abs(x - homeX())) / 220)) : lerp(x + ahead, p.x, pull);
+  const p = PLACES[here], pull = game ? 1 : smooth((330 - Math.abs(p.x + p.off * .5 - x)) / 200), ahead = clamp(vel / 330, -1, 1) * Math.min(60, viewW * .1) + (joined ? 60 * (1 - A.seat) : 0), goal = D ? D.p : kin ? JOYX : cafe ? CAFEX : robe && joined ? (x + B.x) / 2 : party() ? lerp(x + ahead, HOME + sgn() * Math.max(170, 480 - viewW / 2), smooth((380 - Math.abs(x - homeX())) / 220)) : lerp(x + ahead, p.x, pull);
   const om = far ? 9 : 6; camV += ((goal + vel * 1.8 / om * A.seat - cam) * om * om - 2 * om * camV) * dt; cam += camV * dt; // critically damped camera
   inDubai = smooth((-2100 - cam) / 800); inKerala = smooth((cam + 2050) / 750);
   tod = cam < 3000 ? 0 : cam < 3700 ? (cam - 3000) / 700 : cam < 4500 ? 1 + (cam - 3700) / 800 : 2;
@@ -573,21 +593,34 @@ function frame(ms) {
   ST.forEach((e, i) => { const hide = Math.abs(PLACES[i].x - cam) > viewW / 2 + (PLACES[i].pad || 280); if (e.hidden !== hide) e.hidden = hide; });
   const talking = speaker === C_ && talkT > 0;
   const act = game ? 'basket' : K.s === 'held' ? 'cat' : blowing ? 'blow' : A.on ? 'rest' : moodT > 0 ? pose : low > .4 ? 'dine' : 'rest';
-  girl.draw(dt, time, { speed: A.on ? 0 : vel, ph: phase, pose: act, mood: blowing ? 'blow' : mood || (game || A.on ? 'smile' : ''), dir, hop, talk: talking, look: gaze(x, 440 - A.alt), tint: cafe ? [1, .985, .95] : light() });
-  runBaba(dt); runCat(dt); scene(); drawFx(dt); music(); requestAnimationFrame(frame);
+  girl.draw(dt, time, { speed: A.on ? 0 : vel, ph: phase, pose: act, mood: blowing ? 'blow' : mood || (game || A.on ? 'smile' : ''), dir, hop, talk: talking, look: gaze(x, 440 - A.alt), tint: cafe || kin ? [1, .985, .95] : light() });
+  runBaba(dt); runCat(dt); V3 && (!cafe || caf) ? world(dt) : scene(); drawFx(dt); music(); requestAnimationFrame(frame);
 }
-function start(d) {
-  resize();
+const PIN = [['bigBox', 142, 262, -42], ['cafeDoor', 148, 296, -66], ['knockAt', 178, 262, -42], ['joyBox', -514, 262, -42], ['joyDoor', -504, 250, -66], ['knock2At', -178, 262, -42]];
+function world(dt) { // hands everything over to the 3D world
+  const sat = A.on && K.s === 'follow', f = A.face, look = time - seen < 5 ? [(eyeX / vw - .5) * 2, (eyeY / vh - .5) * 2] : [0, 0];
+  if (caf) cafe.dishes.forEach((o, i) => { if (o) { const l = CAFEX + SLOT[i] - 58; V3.pin(o.n, l, 536, l, 536, 62); } });
+  V3.frame({ dt, vw, vh, S, OY, cam, vel, dpr, tod, inDubai, px: look[0], py: look[1], alt: A.on ? A.alt * .2 : 0, plane: A, lamps, popped, out, opened, wind: blowing ? .6 + wind : 0, drops: game ? game.list : [], room: kin || caf,
+    her: A.seat > .5 || kin ? null : { x, hop }, him: A.seat > .5 || kin || !joined ? null : { x: B.x, hop: B.hop },
+    cat: sat ? { show: true, x: A.x + 170 * f, y: A.alt + 121 + 170 * f * -Math.sin(A.tilt * Math.PI / 180), d: f, moving: false, ph: 0, k: .3 } : { show: K.s !== 'held', x: K.x, y: 700 - K.y, d: K.d, moving: K.m, air: K.s === 'leap' || K.s === 'down', ph: K.ph } });
+  if (!kin && inDubai > 0 && !$('dubai').parentNode.hidden) { for (const [id, lx, ly, z] of PIN) V3.pin($(id), HOME + lx, ly, HOME + lx, ly, z); V3.pin($('camel'), HOME - 440, 462, HOME + V3.camel.x - 125, 442, -440); }
+}
+async function start(d) {
+  const veil = $('veil'); if (window.WORLD_OFF !== true && typeof WORLD !== 'undefined' && WORLD) try {
+    await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo Chettan 2"'), document.fonts.load('700 40px "Baloo Chettan 2"')]), new Promise(r => setTimeout(r, 2500))]);
+    V3 = await WORLD.create({ canvas: $('gl'), front: $('front'), still, HOME, SEA0, SEA1, BOARD, LAND, BAL, COL, at: Object.fromEntries(PLACES.map(p => [p.id, p.x])), progress: v => veil.style.setProperty('--v', v) });
+  } catch (e) { console.warn('3D is off:', e); V3 = null; }
+  document.body.classList.toggle('gl', !!V3); setTimeout(() => veil.classList.add('off'), 120); resize();
   const old = d && d.v === 4 && d.fit; if (old && CLOSET.top[d.fit.top]) { fit = d.fit; bfit = d.bfit; girl.dress(fit); baba.dress(bfit); rope(); }
   $('baba').style.visibility = 'hidden';
   if (d && typeof d.x === 'number' && d.v === 4) {
-    x = cam = d.x; joined = !!d.joined; rich = !!d.rich; shop = !!d.shop; if (shop) $('dubai').dataset.shop = 'open'; feast = d.feast || 0; popped = d.popped || []; done = d.done || []; out = d.out || 0; popped.forEach(hidePop);
+    x = cam = d.x; joined = !!d.joined; rich = !!d.rich; shop = !!d.shop; if (shop) $('dubai').dataset.shop = 'open'; feast = d.feast || 0; toys = d.toys || 0; joy = !!d.joy && !!V3; if (shop) V3?.setOpen('cafe'); if (joy) { $('dubai').dataset.joy = 'open'; V3.setOpen('joy'); } popped = d.popped || []; done = d.done || []; out = d.out || 0; popped.forEach(hidePop);
     for (let i = 0; i < out; i++) $('fl' + i).classList.add('out'); if (d.opened) openBox(); if (joined) { reveal(true); babaIcon(); B.x = x + 135; } $('hanger').hidden = !joined && x < 1700; if (d.cat) { K.x = x - 118; catState('follow'); }
     PLACES.forEach((p, i) => { if (Math.abs(p.x - x) < 350) here = i; }); if (here) enter(here);
   }
   marks(); label(); requestAnimationFrame(frame);
 }
 addEventListener('resize', resize);
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: 4, x: cafe ? HOME : D ? D.x0 : x, rich, shop, feast, popped, done, out, opened, joined, fit, bfit, cat: K.s !== 'sit' }));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: 4, x: cafe || kin ? HOME : D ? D.x0 : x, rich, shop, feast, joy, toys, popped, done, out, opened, joined, fit, bfit, cat: K.s !== 'sit' }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }

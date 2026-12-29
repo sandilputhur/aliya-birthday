@@ -37,7 +37,7 @@ h2{top:98px;font-size:52px;color:#fff3d6}
 #top{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:10px 12px;pointer-events:none}
 #top>*{pointer-events:auto}
 #map{display:flex;background:#fff;border-radius:30px;padding:3px 6px;box-shadow:0 3px 0 #8c123633}
-#map button{width:46px;height:46px;transition:opacity .3s,background .3s;border-radius:50%;display:grid;place-items:center;opacity:.5}
+#map button{width:46px;height:46px;transition:opacity .3s,background .3s;border-radius:50%;display:grid;place-items:center;opacity:.62}
 #map button[aria-current]{background:var(--blush);opacity:1}
 #map button.ok{opacity:1}
 #map svg{width:30px;height:30px}
@@ -88,7 +88,7 @@ h2{top:98px;font-size:52px;color:#fff3d6}
 .steam{animation:steam 2.400s ease-in-out infinite}@keyframes steam{0%{transform:translateY(8px);opacity:0}50%{opacity:.9}to{transform:translateY(-10px);opacity:0}}
 #plane,#planeBack{pointer-events:none}#plane svg,#planeBack svg{position:absolute;left:-270px;top:-350px;overflow:visible;display:block;transform-origin:270px 350px}
 .wave{animation:wave 1.200s ease-in-out infinite alternate}@keyframes wave{from{opacity:.25}to{opacity:1}}
-#knock{position:absolute;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;font-size:19px;line-height:1;padding:11px 18px 7px;border-radius:20px;white-space:nowrap;animation:bob 1.300s ease-in-out infinite alternate}#knock:after{content:"";position:absolute;left:50%;top:97%;border:9px solid transparent;border-top-color:var(--red);margin-left:-9px}@keyframes bob{to{transform:translate(-50%,8px)}}
+.at{width:0;height:0;pointer-events:none}.knock{position:absolute;left:0;top:0;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;font-size:19px;line-height:1;padding:11px 18px 7px;border-radius:20px;white-space:nowrap;animation:bob 1.300s ease-in-out infinite alternate}.knock:after{content:"";position:absolute;left:50%;top:97%;border:9px solid transparent;border-top-color:var(--red);margin-left:-9px}@keyframes bob{to{transform:translate(-50%,8px)}}
 #cafeTable .dish{position:absolute;width:116px;height:90px;transform-origin:50% 90%;animation:serve .5s cubic-bezier(.2,1.4,.5,1)}#cafeTable .dish svg,.fly-food svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}#cafeTable .dish.gone{transition:opacity .4s,transform .4s;opacity:0;transform:scale(.5)}@keyframes serve{from{transform:translateY(-70px) scale(.6);opacity:0}}
 .fly-food{position:absolute;left:0;top:0;width:44px;height:34px;margin:-17px 0 0 -22px;pointer-events:none}
 #cash{position:fixed;right:10px;top:78px;background:#1f6b59;color:#fff;font-weight:700;font-size:17px;line-height:1;padding:13px 16px 9px;border-radius:24px;box-shadow:0 3px 0 #0d3f34;white-space:nowrap}#cash.low{top:152px}#cash.ching{animation:cash .5s}@keyframes cash{40%{transform:scale(1.250)}}
@@ -99,6 +99,22 @@ h2{top:98px;font-size:52px;color:#fff3d6}
 #dubai[data-shop=going] #bigBox{pointer-events:none;animation:none}#dubai[data-shop=going] .lid{transform:translate(90px,-760px) rotate(55deg);transition:transform 1.300s cubic-bezier(.2,.7,.5,1)}#dubai[data-shop=going] .wall{transform:scale(1.120,0);opacity:0;transition:transform .55s cubic-bezier(.5,0,.8,.6),opacity .15s .42s}#dubai[data-shop=going] .tagc{opacity:0;transition:opacity .2s}
 #bigBox svg{overflow:visible}#bigBox.wobble{animation:wobble .3s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-1.800deg) scale(1.010,.98)}to{transform:rotate(1.800deg) scale(.99,1.030)}}
 #hero.fly .fig canvas{clip-path:inset(0 0 179px 0)}#baba.fly .fig canvas{clip-path:inset(0 0 200px 0)}#hero.sit .fig canvas{clip-path:inset(0 0 124px 0)}#baba.sit .fig canvas{clip-path:inset(0 0 138px 0)}.fly .fig div,.sit .fig div{display:none}
+
+/* with the 3D world on, the flat drawings are switched off and their buttons follow the 3D things */
+#gl,#front{display:none}.gl #gl,.gl #front{display:block}#front{pointer-events:none}.gl #bg{display:none}
+.gl .st>svg.art,.gl .toy svg,.gl .pop .sway,.gl #robe svg,.gl #mystery svg,.gl #box svg,.gl #cat svg,.gl #plane svg,.gl #planeBack svg,.gl #drops{visibility:hidden}
+.gl .toy,.gl .at,.gl #cafeTable .dish{animation:none!important;transform-origin:0 0}.gl #cafeTable>svg{display:none}.gl #mystery,.gl #box{animation:none!important}
+body:not(.gl) :is(#joyBox,#joyDoor,#knock2At){display:none}#dubai:not([data-joy=open]) #joyDoor,#dubai[data-joy] #joyBox{display:none}
+#veil{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;background:repeating-linear-gradient(0deg,#f07ca259 0 28px,#fff0 28px 56px),repeating-linear-gradient(90deg,#f07ca259 0 28px,#fff0 28px 56px),#fff6f9;color:var(--berry);font-weight:800;font-size:26px;text-align:center;transition:opacity .5s,visibility .5s}
+#veil.off{opacity:0;visibility:hidden;pointer-events:none}#veil svg{width:120px;height:120px;animation:hopp .7s cubic-bezier(.4,0,.6,1) infinite alternate}@keyframes hopp{from{transform:scale(1.080,.9)}to{transform:translateY(-34px) scale(.97,1.050)}}#veil i{display:block;width:210px;height:14px;border-radius:7px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 2px var(--pink)}#veil i:after{content:"";display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--red);transition:width .25s}
+
+/* the Kinder Joy shop */
+#eggIn [data-side] span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:3px 12px;border-radius:16px;background:#e2231a;color:#fff;font-weight:700;font-size:19px;line-height:1.35;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+#eggIn [data-side].call span{opacity:1}#eggIn [data-side][hidden]{display:none}
+.eggs #hanger,.eggs #cash{display:none}@media(max-width:600px){.eggs #map{display:none}.eggs #snd{top:8px}}
+#eggIn{position:absolute;top:0;width:0;height:0}#eggIn[hidden]{display:none}#eggIn .toy{position:absolute;padding:0;border:0;background:none;touch-action:manipulation}#eggBtn{touch-action:none!important}#eggBtn[hidden]{display:none}
+#toyCard{position:fixed;pointer-events:none;transform:translate(-50%,-50%) scale(.6);opacity:0;background:#fff;border-radius:20px;padding:.2em .3em .1em;box-sizing:border-box;display:grid;place-content:center;text-align:center;white-space:nowrap;color:var(--berry);box-shadow:0 4px 0 #3a1f4a40;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;line-height:1.1}#toyCard.on{transform:translate(-50%,-50%);opacity:1}#toyCard b{display:block;font-size:1em}#toyCard span{font-size:max(13px,.68em);font-weight:700;color:#e2401a}
+#dresses img{display:block;width:100%;height:92px;object-fit:contain;pointer-events:none}#dresses img:not([src]){visibility:hidden}#dresses .hid i{display:grid;place-content:center;height:92px;font-style:normal;font-weight:800;font-size:56px;color:#ffb01f;background:radial-gradient(circle at 50% 40%,#6b3a8c,#2b1440);border-radius:12px;margin-bottom:4px}#dresses .no img{filter:brightness(0) opacity(.22)}@media(max-height:520px){#dresses img,#dresses .hid i{height:62px}}@media(min-width:900px){.eggs #sheet>*{width:min(1120px,100%)}}
 
 /* letter */
 dialog{border:0;padding:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px;color:var(--ink);background:repeating-linear-gradient(0deg,#f07ca280 0 14px,#fff0 14px 28px),repeating-linear-gradient(90deg,#f07ca280 0 14px,#fff0 14px 28px),#fff}
@@ -111,7 +127,8 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 #paper .sign{color:var(--berry);margin-top:18px}
 #paper button{display:block;margin:18px auto 0;min-height:52px;padding:12px 28px 8px;border-radius:28px;background:var(--red);color:#fff;font:700 18px/1.2 var(--font)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:470px){#top{gap:8px;padding:10px 8px}#map{padding:3px 4px}#map button{width:clamp(28px,8.500vw,42px)}#map svg{width:27px;height:27px}}
+/* phones: the places get the whole width, round and evenly spaced; the other round buttons sit in a row below */
+@media(max-width:600px) and (min-height:521px){#top{padding:8px 10px}#map{width:100%;max-width:440px;justify-content:space-between;padding:4px 6px;border-radius:32px}#map button{width:auto;height:auto;flex:1 1 0;max-width:46px;aspect-ratio:1}#map svg{width:72%;height:72%}#snd{position:fixed;right:10px;top:68px;width:48px;height:48px}#hanger{top:68px}#cash{top:69px;right:68px}}
 @media(max-height:520px){#map{display:grid;grid-template-columns:1fr 1fr;border-radius:24px}#map button{height:40px!important;width:42px}#map svg{width:25px;height:25px}}
 
 /* wardrobe */
@@ -133,7 +150,7 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 #robeSay{margin-block:2px 0;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hanger{position:fixed;left:10px;top:76px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #8c123633}
 #hanger.low{top:150px}#hanger[hidden]{display:none}#hanger svg{width:28px;height:28px}
-@media(max-width:600px) and (min-height:521px){#hanger.low,#cash.low{top:clamp(150px,60vw,250px)}}
+@media(max-width:600px) and (min-height:521px){#hanger,#hanger.low{top:68px}#cash,#cash.low{top:70px}}
 #mystery{left:-15px;top:408px;width:190px;height:300px;transform-origin:50% 100%;animation:nudge 3.200s ease-in-out infinite}
 #mystery.shake{animation:shake .5s}
 #mystery.burst{animation:burst .45s ease-out forwards;pointer-events:none}
@@ -145,8 +162,9 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hair" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3b2029"/><stop offset="1" stop-color="#21121a"/></linearGradient><linearGradient id="hair2" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#2d2a35"/><stop offset="1" stop-color="#0f0d13"/></linearGradient></defs></svg>
+<div id="veil"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M16 52h88v58q0 4-4 4H20q-4 0-4-4z" fill="#d3213f"/><path d="M10 34h100v24H10z" fill="#f0516f"/><path d="M50 34h20v80H50z" fill="#f0b932"/><path d="M60 34Q18 32 32 10 48 2 60 34 72 2 88 10q14 22-28 24z" fill="none" stroke="#f0b932" stroke-width="8"/></svg><span>Building your little world…</span><i></i></div>
 <main id="stage">
-  <canvas id="bg"></canvas>
+  <canvas id="bg"></canvas><canvas id="gl"></canvas>
   <div id="scale"><div id="world">
     <div id="cafeIn" class="who" hidden></div>
     <section class="st" data-i="0"><h1>Happy birthday, <b>Cheruthu!</b></h1><div id="dubai"></div></section>
@@ -165,6 +183,7 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
     <div id="cafeTable" class="who" hidden></div>
     <div id="drops"></div>
   </div></div>
+  <canvas id="front"></canvas>
   <canvas id="fx"></canvas>
 </main>
 <nav id="top" aria-label="Places on the walk"><div id="map"></div>
@@ -173,7 +192,7 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
   <button id="hanger" aria-label="Open the wardrobe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#8c1236" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 7a2.500 2.500 0 1 1 3.500 2.300q-1 .5-1 1.700M12 11L3 17q-1 2 1 2h16q2 0 1-2z"/></svg></button>
 </nav>
 <div id="ui">
-  <div id="say" data-who="Cheruthu"><b id="who">Cheruthu</b><p id="line" aria-live="polite">Hi Aliya! I’m you, but anime. Look, we are in Dubai, my first home! And what is that giant gift box?</p></div>
+  <div id="say" data-who="Cheruthu"><b id="who">Cheruthu</b><p id="line" aria-live="polite">Hi Aliya! I’m you, but anime. Look, we are in Dubai, my first home! And what are these two giant gift boxes?</p></div>
   <div id="ctl">
     <button class="arrow" id="left" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M15 4L6 12l9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="arrow word" id="leave" hidden>Leave</button>
@@ -192,10 +211,19 @@ dialog[open]{animation:open .5s cubic-bezier(.2,1.3,.5,1)}
   <p class="sign">With love,<br>Baba</p>
   <button id="close">Now look at the sky</button>
 </div></dialog>
+<script src="three.js"></script>
+<script src="kit3d.js"></script>
+<script src="city3d.js"></script>
+<script src="kerala3d.js"></script>
+<script src="world3d.js"></script>
+<script src="toys3d.js"></script>
+<script src="cheru3d.js"></script>
+<script src="eggshop.js"></script>
 <script src="cat.js"></script>
 <script src="people.js"></script>
 <script src="rig.js"></script>
 <script src="cafe.js"></script>
+<script src="cafe3d.js"></script>
 <script src="dubai.js"></script>
 <script src="app.js"></script>
 </body>

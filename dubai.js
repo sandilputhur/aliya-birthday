@@ -17,7 +17,8 @@ const DUBAI = (() => {
     <path d="M50 146L48 236H64L74 154zM134 150L138 236H154L158 148z" fill="#d99c5b"/><path d="M47 229h19v8H45zM137 229h19v8h-21zM69 229h16v8H67zM157 229h17v8h-19z" fill="#7a4d24"/>
     <path d="M76 88Q98 40 124 88Q134 112 130 138L72 138Q68 110 76 88Z" fill="#d3213f"/><path d="M75 96H127M72 116H131" stroke="#ffd05a" stroke-width="5"/><path d="M72 138h58" stroke="#f7a3c0" stroke-width="9" stroke-dasharray="6 5"/>
     <path d="M192 32Q182 18 190 16Q200 18 202 30Z" fill="#b57c42"/><circle cx="212" cy="43" r="4.500" fill="#3a1624"/><circle cx="213.500" cy="41.500" r="1.500" fill="#fff"/><path d="M206 36q6-5 13-1" stroke="#7a4d24" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M224 54q8 3 15-2" stroke="#7a4d24" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M185 60Q196 70 212 62M196 34L198 66" stroke="#d3213f" stroke-width="4" fill="none"/></svg></button>
-  ${CAFE.outside}`;
+  ${CAFE.outside}
+  <button id="joyBox" class="toy" aria-label="The second giant gift box" style="left:-514px;top:262px;width:372px;height:444px"></button><button id="joyDoor" class="toy" aria-label="Go into the Kinder Joy shop" style="left:-504px;top:250px;width:356px;height:456px"></button><div class="at" id="knock2At" style="left:-178px;top:262px"><div id="knock2" class="knock">And this one?</div></div>`;
 
   /* ---- St Joseph College of Communication, Media Village. 0 = the main door, 694 = the ground ---- */
   const W = '#eaf5ee', W2 = '#cfe3da', SL = '#74859a', LN = '#6f8a86';
